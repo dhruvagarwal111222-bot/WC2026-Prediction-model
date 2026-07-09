@@ -240,6 +240,33 @@ export const FIXTURES = [
   ["ENG","GHA",0,0,"Jun 23",2,true],["PAN","CRO",0,1,"Jun 23",2,true],
   ["PAN","ENG",0,2,"Jun 27",3,true],["CRO","GHA",2,1,"Jun 27",3,true],
 ];
+// --- Completed KNOCKOUT results (real, played). Kept SEPARATE from FIXTURES so they never leak
+// into the group tables (computeTables). Row: [home, away, regHG, regAG, adv, round, md].
+//   regHG/regAG = REGULATION (90'+ET) score → this is what the Poisson model & RPS see; a tie
+//                 decided on penalties stays a DRAW here (1-1 / 0-0), never a "win".
+//   adv         = team that ADVANCED. For a pen tie the regulation score is level, so `adv`
+//                 (not the scoreline) is what the winner-accuracy tracker scores → a shootout
+//                 loss by the favourite is a genuine miss, a shootout win by the favourite a hit.
+//   md          = form-decay sequence marker (R32=4, R16=5): knockouts are the most-recent form.
+//   Shots-on-target / xG are UNAVAILABLE for these ties and are deliberately NOT stored (no
+//   fabrication) — knockouts update team strength through goals (the form signal) only, and the
+//   per-90 attack/defence table (TD) is left untouched until real SoT data arrives.
+export const KNOCKOUTS = [
+  // Round of 32 (16 ties)
+  ["FRA","SWE",3,0,"FRA","R32",4], ["GER","PAR",1,1,"PAR","R32",4], // GER-PAR: PAR won on pens
+  ["RSA","CAN",0,1,"CAN","R32",4], ["NED","MAR",1,1,"MAR","R32",4], // NED-MAR: MAR won on pens
+  ["POR","CRO",2,1,"POR","R32",4], ["ESP","AUT",3,0,"ESP","R32",4],
+  ["USA","BIH",2,0,"USA","R32",4], ["BEL","SEN",3,2,"BEL","R32",4],
+  ["BRA","JPN",2,1,"BRA","R32",4], ["CIV","NOR",1,2,"NOR","R32",4],
+  ["MEX","ECU",2,0,"MEX","R32",4], ["ENG","COD",2,1,"ENG","R32",4],
+  ["ARG","CPV",3,2,"ARG","R32",4], ["AUS","EGY",1,1,"EGY","R32",4], // AUS-EGY: EGY won on pens
+  ["SUI","ALG",2,0,"SUI","R32",4], ["COL","GHA",1,0,"COL","R32",4],
+  // Round of 16 (8 ties)
+  ["PAR","FRA",0,1,"FRA","R16",5], ["CAN","MAR",0,3,"MAR","R16",5],
+  ["POR","ESP",0,1,"ESP","R16",5], ["USA","BEL",1,4,"BEL","R16",5],
+  ["BRA","NOR",1,2,"NOR","R16",5], ["MEX","ENG",2,3,"ENG","R16",5],
+  ["ARG","EGY",3,2,"ARG","R16",5], ["SUI","COL",0,0,"SUI","R16",5], // SUI-COL: SUI won on pens
+];
 export const R32 = [
   {id:73,home:{t:"2",g:"A"},away:{t:"2",g:"B"}},{id:74,home:{t:"1",g:"E"},away:{t:"3",set:"ABCDF"}},
   {id:75,home:{t:"1",g:"F"},away:{t:"2",g:"C"}},{id:76,home:{t:"1",g:"C"},away:{t:"2",g:"F"}},
@@ -305,12 +332,13 @@ function histRating(k){const h=HISTWC[k]; if(!h)return null;
 function formData(){
   const wpts={},wgames={},wgd={},pts={},gd={}; for(const k in TEAMS){wpts[k]=0;wgames[k]=0;wgd[k]=0;pts[k]=0;gd[k]=0;}
   let maxMd=0; for(const f of FIXTURES) if(f[6]) maxMd=Math.max(maxMd,f[5]);
-  for(const f of FIXTURES){ if(!f[6])continue; const w=Math.pow(FORM_DECAY,maxMd-f[5]);
-    const h=f[0],a=f[1],hg=f[2],ag=f[3];
-    let ph=hg>ag?3:hg===ag?1:0, pa=ag>hg?3:hg===ag?1:0;
+  for(const g of KNOCKOUTS) maxMd=Math.max(maxMd,g[6]);            // knockouts carry the latest md => most-recent form
+  const add=(h,a,hg,ag,md)=>{ const w=Math.pow(FORM_DECAY,maxMd-md);
+    let ph=hg>ag?3:hg===ag?1:0, pa=ag>hg?3:hg===ag?1:0;           // REGULATION result (a pen tie counts as a draw for form)
     wpts[h]+=w*ph; wpts[a]+=w*pa; wgames[h]+=w; wgames[a]+=w;
-    wgd[h]+=w*(hg-ag); wgd[a]+=w*(ag-hg); gd[h]+=hg-ag; gd[a]+=ag-hg; pts[h]+=ph; pts[a]+=pa;
-  }
+    wgd[h]+=w*(hg-ag); wgd[a]+=w*(ag-hg); gd[h]+=hg-ag; gd[a]+=ag-hg; pts[h]+=ph; pts[a]+=pa; };
+  for(const f of FIXTURES){ if(!f[6])continue; add(f[0],f[1],f[2],f[3],f[5]); }
+  for(const g of KNOCKOUTS){ add(g[0],g[1],g[2],g[3],g[6]); }      // completed knockout ties -> team strength via goals only
   return {wpts,wgames,wgd,pts,gd};
 }
 function formRating(fd,k){
@@ -570,20 +598,34 @@ export function priorRatings(W){ return computeRatings(false,W||PRIOR_W).eff; }
 // and (2) Ranked Probability Score — the football-forecasting gold standard (lower = better).
 export function calibration(){
   const prior=priorRatings();   // sets CUR_AD to the prior (no-WC2026) attack/defence profiles
-  let correct=0,decisive=0,draws=0,total=0,rps=0,details=[];
-  for(const f of FIXTURES){ if(!f[6])continue; total++;
-    const h=f[0],a=f[1],hg=f[2],ag=f[3];
-    const mp=matchProbsCode(prior,h,a,true,false);
+  const r={correct:0,decisive:0,draws:0,total:0,rps:0,details:[]};
+  // isGroup drives host/altitude context (off for a neutral knockout venue). `adv` = the team that
+  // advanced from a tie level after regulation & decided on penalties: its regulation score is a
+  // draw, so instead of skipping it we score winner-accuracy against who ACTUALLY went through
+  // (a favourite that wins the shootout = hit; one that loses it = a real miss). RPS always scores
+  // the regulation W/D/L — the shootout is a coin-flip the Poisson model does not (and should not) call.
+  function score(h,a,hg,ag,isGroup,adv){
+    r.total++;
+    const mp=matchProbsCode(prior,h,a,isGroup,false);
     const oW=hg>ag?1:0,oD=hg===ag?1:0;
-    rps+=0.5*((mp.pHome-oW)**2+((mp.pHome+mp.pDraw)-(oW+oD))**2);
-    if(hg===ag){draws++; continue;}
-    decisive++;
-    const fav = prior[h]>=prior[a]?h:a;
-    const actual = hg>ag?h:a;
-    const hit = fav===actual; if(hit) correct++;
-    details.push({h,a,hg,ag,fav,actual,hit});
+    r.rps+=0.5*((mp.pHome-oW)**2+((mp.pHome+mp.pDraw)-(oW+oD))**2);
+    const fav=prior[h]>=prior[a]?h:a;
+    let actual;
+    if(hg!==ag) actual=hg>ag?h:a;      // regulation-decisive
+    else if(adv) actual=adv;           // level after regulation -> advancing team (penalties)
+    else { r.draws++; return; }        // genuine group draw -> not a winner-accuracy data point
+    r.decisive++;
+    const hit=fav===actual; if(hit) r.correct++;
+    r.details.push({h,a,hg,ag,fav,actual,hit,ko:!isGroup,pens:hg===ag});
   }
-  return {correct,decisive,draws,total,rps:total?rps/total:0,acc:decisive?correct/decisive:0,details};
+  for(const f of FIXTURES){ if(!f[6])continue; score(f[0],f[1],f[2],f[3],true,null); }
+  const gS={c:r.correct,d:r.decisive,dr:r.draws,t:r.total,rps:r.rps};   // group-only snapshot
+  for(const g of KNOCKOUTS){ score(g[0],g[1],g[2],g[3],false,g[4]); }
+  const mk=(c,d,t,rpsSum)=>({correct:c,decisive:d,total:t,rps:t?rpsSum/t:0,acc:d?c/d:0});
+  return {correct:r.correct,decisive:r.decisive,draws:r.draws,total:r.total,
+    rps:r.total?r.rps/r.total:0,acc:r.decisive?r.correct/r.decisive:0,details:r.details,
+    grp:{...mk(gS.c,gS.d,gS.t,gS.rps),draws:gS.dr},
+    ko:mk(r.correct-gS.c,r.decisive-gS.d,r.total-gS.t,r.rps-gS.rps)};
 }
 
 // =========================== TESTS ===========================
@@ -599,7 +641,11 @@ Object.keys(eff).sort((a,b)=>eff[b]-eff[a]).slice(0,12).forEach(k=>{const d=deta
 
 console.log("\n=== calibration backtest (no-leakage prior) ===");
 const cal=calibration();
-console.log(`completed ${cal.total} | decisive ${cal.decisive} | model favourite correct ${cal.correct}/${cal.decisive} = ${pct(cal.acc)} | draws ${cal.draws} | RPS ${cal.rps.toFixed(4)} (lower=better)`);
+console.log(`ALL      ${cal.total} games | decisive ${cal.decisive} | favourite correct ${cal.correct}/${cal.decisive} = ${pct(cal.acc)} | draws ${cal.draws} | RPS ${cal.rps.toFixed(4)} (lower=better)`);
+console.log(`GROUP    ${cal.grp.total} games | correct ${cal.grp.correct}/${cal.grp.decisive} = ${pct(cal.grp.acc)} | draws ${cal.grp.draws} | RPS ${cal.grp.rps.toFixed(4)}`);
+console.log(`KNOCKOUT ${cal.ko.total} games | correct ${cal.ko.correct}/${cal.ko.decisive} = ${pct(cal.ko.acc)} | RPS ${cal.ko.rps.toFixed(4)}  (pen ties scored by who advanced)`);
+const koMiss=cal.details.filter(d=>d.ko&&!d.hit);
+if(koMiss.length) console.log("knockout misses: "+koMiss.map(d=>`${d.h} ${d.hg}-${d.ag} ${d.a}${d.pens?" (pens)":""} -> ${d.actual} adv, model favoured ${d.fav}`).join("  |  "));
 
 console.log("\n=== Monte Carlo 20,000 ===");
 const t0=Date.now();const {probs,N}=monteCarlo(+process.env.MCN||20000,7777,false);const ms=Date.now()-t0;
