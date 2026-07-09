@@ -1,0 +1,10 @@
+import { readFileSync, writeFileSync } from 'fs';
+let html = readFileSync('index.src.html', 'utf8');
+const engine = readFileSync('engine.v2.js', 'utf8').trim();
+const startIdx = html.indexOf('const WC = (function(){');
+if (startIdx < 0) throw new Error('engine start not found');
+const closeIdx = html.indexOf('</script>', startIdx);
+if (closeIdx < 0) throw new Error('engine close not found');
+html = html.slice(0, startIdx) + engine + '\n' + html.slice(closeIdx);
+writeFileSync('index.src.html', html);
+console.log('Injected v2 engine into index.src.html');

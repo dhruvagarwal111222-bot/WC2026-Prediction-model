@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WC26 ORACLE · World Cup 2026 Prediction Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700;800;900&family=Saira:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080B; --bg2:#0A0E13; --panel:#0F141B; --panel2:#131A23; --panel3:#172029;
+  --line:#1C2530; --line2:#28333F; --line3:#36444F;
+  --txt:#EAF1F7; --txt2:#9DB0C2; --txt3:#647689; --txt4:#43525F;
+  --acc:#C8F33B; --acc2:#9BE60B; --accdim:rgba(200,243,59,.10); --accdim2:rgba(200,243,59,.18);
+  --gold:#F6C915; --golddim:rgba(246,201,21,.12);
+  --good:#2FE08A; --warn:#FF9B3D; --bad:#FF5063; --live:#FF3B5C;
+  --uefa:#4FA8FF; --conmebol:#FFD23F; --caf:#36D399; --afc:#FF6B81; --concacaf:#3FE0D0; --ofc:#B98CFF;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.85);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:'Saira',system-ui,sans-serif; font-weight:400;
+  -webkit-font-smoothing:antialiased; line-height:1.45;
+  overflow-x:hidden;
+}
+/* ---- atmosphere ---- */
+.bg-layer{position:fixed;inset:0;z-index:-2;pointer-events:none}
+.bg-glow{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(820px 520px at 14% -8%, rgba(200,243,59,.10), transparent 60%),
+   radial-gradient(720px 600px at 92% 4%, rgba(79,168,255,.10), transparent 62%),
+   radial-gradient(900px 700px at 60% 116%, rgba(246,201,21,.06), transparent 60%),
+   var(--bg);
+}
+.bg-grid{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(circle at 50% 36%,#000,transparent 78%);
+  mask-image:radial-gradient(circle at 50% 36%,#000,transparent 78%);
+}
+.bg-pitch{position:fixed;top:-12%;left:50%;transform:translateX(-50%);width:760px;height:760px;z-index:-2;opacity:.05;pointer-events:none}
+.bg-noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ---- typography helpers ---- */
+.mono{font-family:'JetBrains Mono',monospace}
+.cond{font-family:'Saira Condensed',sans-serif}
+.eyebrow{font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.22em;font-weight:600;font-size:11px;color:var(--txt3)}
+h1,h2,h3,.disp{font-family:'Saira Condensed',sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1}
+
+/* ---- shell ---- */
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);
+  background:linear-gradient(180deg,rgba(6,8,11,.92),rgba(6,8,11,.74));
+  border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:18px;padding:13px 0}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand .mark{width:42px;height:42px;border-radius:11px;flex:none;position:relative;
+  background:radial-gradient(circle at 32% 28%,#1a2530,#0c1118);border:1px solid var(--line2);
+  display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(200,243,59,.12)}
+.brand .mark svg{width:26px;height:26px}
+.brand .tt{min-width:0}
+.brand .tt h1{font-size:23px;letter-spacing:.02em}
+.brand .tt h1 b{color:var(--acc)}
+.brand .tt .sub{font-size:11px;color:var(--txt3);font-family:'JetBrains Mono';letter-spacing:.02em;margin-top:1px}
+.livepill{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;
+  font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--txt2);
+  background:var(--panel);border:1px solid var(--line2);padding:7px 12px;border-radius:999px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,59,92,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,92,.55)}70%{box-shadow:0 0 0 7px rgba(255,59,92,0)}100%{box-shadow:0 0 0 0 rgba(255,59,92,0)}}
+
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font-family:'Saira Condensed';font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:13.5px;
+  color:var(--txt3);background:transparent;border:1px solid transparent;padding:9px 15px;border-radius:9px;cursor:pointer;transition:.16s;white-space:nowrap}
+.tab:hover{color:var(--txt);background:var(--panel)}
+.tab.on{color:var(--bg);background:var(--acc);border-color:var(--acc);box-shadow:0 6px 18px -8px rgba(200,243,59,.55)}
+.tab .num{font-family:'JetBrains Mono';opacity:.6;margin-left:6px;font-size:11px}
+.tab.on .num{opacity:.7}
+
+main{padding:26px 0 90px;animation:fadein .5s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.view{animation:up .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---- generic ---- */
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:15px}
+.sect-h{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
+.sect-h h2{font-size:26px}
+.sect-h .hint{font-size:12.5px;color:var(--txt3)}
+.badge{font-family:'Saira Condensed';font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:10px;padding:3px 7px;border-radius:5px;display:inline-flex;align-items:center;gap:5px;line-height:1}
+.b-real{background:rgba(157,176,194,.13);color:#B9C9D8;border:1px solid rgba(157,176,194,.22)}
+.b-pred{background:var(--accdim);color:var(--acc);border:1px dashed rgba(200,243,59,.5)}
+.b-live{background:rgba(255,59,92,.12);color:#FF7088;border:1px solid rgba(255,59,92,.3)}
+.flag{font-size:1.05em;line-height:1;filter:saturate(1.1)}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12px;color:var(--txt2)}
+.legend .it{display:flex;align-items:center;gap:7px}
+
+/* ---------- OVERVIEW ---------- */
+.hero{display:grid;grid-template-columns:1.35fr .9fr;gap:16px;margin-bottom:16px}
+@media(max-width:880px){.hero{grid-template-columns:1fr}}
+.hero-main{padding:24px 26px;position:relative;overflow:hidden}
+.hero-main .eyebrow{margin-bottom:12px}
+.hero-main h2.big{font-size:clamp(34px,5vw,56px);letter-spacing:-.02em;line-height:.96}
+.hero-main h2.big em{font-style:normal;color:var(--acc)}
+.hero-main p.lede{color:var(--txt2);font-size:15px;max-width:54ch;margin-top:14px}
+.statline{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.stat .k{font-family:'JetBrains Mono';font-size:25px;font-weight:700;color:var(--txt)}
+.stat .k b{color:var(--acc);font-weight:700}
+.stat .l{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.13em;font-family:'Saira Condensed';font-weight:600;margin-top:2px}
+
+.fave{padding:20px 22px}
+.fave h3{font-size:14px;text-transform:uppercase;letter-spacing:.16em;color:var(--txt2);font-family:'Saira Condensed';margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.fave .trophy{color:var(--gold)}
+.frow{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;border-bottom:1px solid var(--line);transition:.14s}
+.frow:last-child{border-bottom:none}
+.frow:hover{padding-left:5px}
+.frow .rk{font-family:'JetBrains Mono';font-size:12px;color:var(--txt3);width:18px}
+.frow .nm{flex:1;font-weight:600;font-size:15px;display:flex;align-items:center;gap:9px;min-width:0}
+.frow .nm .flag{font-size:18px}
+.frow .barwrap{flex:1.1;height:8px;background:var(--panel3);border-radius:5px;overflow:hidden;max-width:160px}
+.frow .bar{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.frow .pc{font-family:'JetBrains Mono';font-weight:700;font-size:15px;width:54px;text-align:right;color:var(--acc)}
+.frow.top1 .bar{background:linear-gradient(90deg,#caa70a,var(--gold))}
+.frow.top1 .pc{color:var(--gold)}
+
+.ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:880px){.ov-grid{grid-template-columns:1fr}}
+.method{padding:20px 22px}
+.method h3{font-size:18px;margin-bottom:10px}
+.method p{font-size:13px;color:var(--txt2);margin-bottom:10px}
+.method ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.method li{font-size:13px;color:var(--txt2);display:flex;gap:10px;align-items:flex-start}
+.method li .ic{color:var(--acc);font-family:'JetBrains Mono';flex:none;margin-top:1px}
+.method b{color:var(--txt)}
+.srcs{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.srcs a{font-size:11px;color:var(--txt3);text-decoration:none;border:1px solid var(--line2);padding:3px 9px;border-radius:6px;font-family:'JetBrains Mono';transition:.14s}
+.srcs a:hover{color:var(--acc);border-color:var(--acc)}
+.disc{font-size:11.5px;color:var(--txt4);margin-top:14px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+
+/* ---------- GROUPS ---------- */
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1080px){.groups{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.groups{grid-template-columns:1fr}}
+.gcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.gcard .gh{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.gcard .gh .gl{font-family:'Saira Condensed';font-weight:900;font-size:21px;letter-spacing:.04em}
+.gcard .gh .gl b{color:var(--acc)}
+.gcard .gh .gstat{margin-left:auto;font-size:10.5px;color:var(--txt3);font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.1em}
+.gtable{width:100%;border-collapse:collapse;font-size:13px}
+.gtable th{font-family:'Saira Condensed';font-weight:600;text-transform:uppercase;letter-spacing:.07em;font-size:10px;color:var(--txt3);padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.gtable th.l{text-align:left;padding-left:14px}
+.gtable td{padding:7px 4px;text-align:center;border-bottom:1px solid rgba(28,37,48,.6);font-family:'JetBrains Mono';font-size:12px;color:var(--txt2)}
+.gtable td.tm{text-align:left;padding-left:9px;font-family:'Saira';font-weight:600;font-size:13.5px;color:var(--txt);white-space:nowrap;cursor:pointer}
+.gtable td.tm .flag{font-size:16px;margin-right:7px}
+.gtable td.pts{color:var(--txt);font-weight:700}
+.gtable tr.q1{box-shadow:inset 3px 0 0 var(--acc)}
+.gtable tr.q2{box-shadow:inset 3px 0 0 var(--acc2)}
+.gtable tr.q3{box-shadow:inset 3px 0 0 var(--gold)}
+.gtable tr.qx{opacity:.62}
+.gtable td.tm:hover{color:var(--acc)}
+.posdot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.qbar{height:4px;border-radius:3px;background:var(--panel3);overflow:hidden;width:42px;display:inline-block;vertical-align:middle}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.gfix{padding:11px 13px;border-top:1px solid var(--line);background:rgba(8,11,15,.4)}
+.gfix .lab{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--txt3);font-family:'Saira Condensed';font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.fx{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;cursor:pointer}
+.fx:hover .fx-t{color:var(--acc)}
+.fx .fx-t{flex:1;display:flex;align-items:center;gap:6px;color:var(--txt2);min-width:0}
+.fx .fx-t.h{justify-content:flex-end;text-align:right}
+.fx .sc{font-family:'JetBrains Mono';font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--panel3);color:var(--txt);min-width:42px;text-align:center}
+.fx .sc.pred{background:var(--accdim);color:var(--acc);border:1px dashed rgba(200,243,59,.4)}
+.fx .wp{font-family:'JetBrains Mono';font-size:10.5px;color:var(--txt3);width:34px;text-align:right}
+.fxres{display:flex;flex-direction:column;gap:1px;margin-bottom:9px}
+
+/* ---------- BRACKET ---------- */
+.brk-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brkscroll{overflow-x:auto;padding:6px 2px 18px;scrollbar-width:thin}
+.bracket{display:flex;align-items:stretch;gap:0;min-width:1180px}
+.bcol{display:flex;flex-direction:column;justify-content:space-around;gap:8px;padding:0 11px;min-width:138px}
+.bcol.r32{min-width:150px}
+.bcol-h{font-family:'Saira Condensed';font-weight:700;text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:var(--txt3);text-align:center;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.bm{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:pointer;transition:.15s;position:relative}
+.bm:hover{border-color:var(--line3);transform:translateY(-1px);box-shadow:var(--shadow)}
+.bteam{display:flex;align-items:center;gap:7px;padding:6px 9px;font-size:12.5px;position:relative}
+.bteam+.bteam{border-top:1px solid var(--line)}
+.bteam .seed{font-family:'JetBrains Mono';font-size:9px;color:var(--txt4);width:18px;flex:none}
+.bteam .flag{font-size:15px}
+.bteam .bc{font-weight:600;color:var(--txt2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bteam .bp{font-family:'JetBrains Mono';font-size:10.5px;color:var(--txt4)}
+.bteam.win .bc{color:var(--txt)}
+.bteam.win{background:linear-gradient(90deg,var(--accdim),transparent)}
+.bteam.win .bp{color:var(--acc);font-weight:700}
+.bteam.win::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acc)}
+.bm.fin{border-color:rgba(246,201,21,.4);box-shadow:0 0 30px -10px rgba(246,201,21,.4)}
+.bm.fin .bteam.win{background:linear-gradient(90deg,var(--golddim),transparent)}
+.bm.fin .bteam.win .bp{color:var(--gold)}
+.bm.fin .bteam.win::before{background:var(--gold)}
+.champ-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.champ-box{background:linear-gradient(180deg,rgba(246,201,21,.14),rgba(246,201,21,.03));border:1px solid rgba(246,201,21,.45);border-radius:14px;padding:18px 16px;width:100%;box-shadow:0 0 44px -16px rgba(246,201,21,.6)}
+.champ-box .lab{font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.2em;font-size:10px;color:var(--gold);margin-bottom:9px}
+.champ-box .cflag{font-size:42px;line-height:1}
+.champ-box .cname{font-family:'Saira Condensed';font-weight:900;font-size:22px;margin-top:6px;letter-spacing:.02em}
+.champ-box .codds{font-family:'JetBrains Mono';font-size:12px;color:var(--gold);margin-top:4px}
+.connote{font-size:11px;color:var(--txt3);text-align:center;margin-top:10px}
+
+/* ---------- POWER ---------- */
+.ptable-wrap{overflow-x:auto}
+.ptable{width:100%;border-collapse:collapse;min-width:760px}
+.ptable th{position:sticky;top:64px;background:var(--bg2);font-family:'Saira Condensed';font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:var(--txt3);padding:11px 9px;text-align:right;border-bottom:1px solid var(--line2);cursor:pointer;white-space:nowrap;user-select:none}
+.ptable th.l{text-align:left}
+.ptable th:hover{color:var(--acc)}
+.ptable th.sorted{color:var(--acc)}
+.ptable td{padding:9px;text-align:right;border-bottom:1px solid var(--line);font-family:'JetBrains Mono';font-size:13px;color:var(--txt2)}
+.ptable td.l{text-align:left;font-family:'Saira'}
+.ptable tr{transition:.12s;cursor:pointer}
+.ptable tbody tr:hover{background:var(--panel)}
+.ptable .rk{color:var(--txt3);font-weight:700}
+.ptable .tm{font-weight:600;color:var(--txt);font-size:14px;display:flex;align-items:center;gap:9px}
+.ptable .tm .flag{font-size:18px}
+.ptable .grp{font-family:'JetBrains Mono';font-size:11px;color:var(--txt3);background:var(--panel3);padding:2px 6px;border-radius:5px;margin-left:4px}
+.ptable .rating{color:var(--txt);font-weight:700}
+.ptable .form{font-size:11px}
+.ptable .form.up{color:var(--good)}.ptable .form.dn{color:var(--bad)}
+.champcell{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+.champcell .mini{width:60px;height:6px;background:var(--panel3);border-radius:4px;overflow:hidden}
+.champcell .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.champcell .v{width:46px;text-align:right;color:var(--acc);font-weight:700}
+.conf-tag{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px}
+
+/* ---------- MODAL ---------- */
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(4,6,9,.78);backdrop-filter:blur(7px);display:flex;align-items:flex-start;justify-content:center;padding:40px 18px;overflow-y:auto;animation:fadein .2s}
+.modal{width:100%;max-width:680px;background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);animation:up .3s cubic-bezier(.2,.7,.2,1);overflow:hidden}
+.mhead{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.mhead .ctx{font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.15em;font-size:11px;color:var(--txt3)}
+.mclose{margin-left:auto;background:var(--panel3);border:1px solid var(--line2);color:var(--txt2);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1;transition:.14s}
+.mclose:hover{color:var(--bad);border-color:var(--bad)}
+.matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:22px}
+.mteam{text-align:center}
+.mteam .flag{font-size:44px;display:block;line-height:1}
+.mteam .nm{font-family:'Saira Condensed';font-weight:800;font-size:20px;margin-top:7px;letter-spacing:.01em}
+.mteam .rt{font-family:'JetBrains Mono';font-size:11px;color:var(--txt3);margin-top:2px}
+.mscore{text-align:center}
+.mscore .sc{font-family:'JetBrains Mono';font-weight:700;font-size:34px;color:var(--txt)}
+.mscore .sc.pred{color:var(--acc)}
+.mscore .vs{font-family:'Saira Condensed';color:var(--txt4);font-size:13px;letter-spacing:.2em}
+.mscore .tag{margin-top:6px}
+.wdl{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:0 22px 8px;border:1px solid var(--line2);font-family:'JetBrains Mono';font-size:12px;font-weight:700}
+.wdl div{display:flex;align-items:center;justify-content:center;color:#06080B;transition:width .8s cubic-bezier(.2,.8,.2,1);min-width:0;overflow:hidden}
+.wdl .w1{background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.wdl .wd{background:var(--line3);color:var(--txt2)}
+.wdl .w2{background:linear-gradient(90deg,#4FA8FF,#7CC0FF)}
+.wdl-l{display:flex;justify-content:space-between;margin:0 22px 16px;font-size:10.5px;color:var(--txt3);font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.1em}
+.msec{padding:0 22px 18px}
+.msec h4{font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--txt3);margin:14px 0 10px;display:flex;align-items:center;gap:8px}
+.msec h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.scol{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.sl .ss{font-family:'JetBrains Mono';font-weight:700;font-size:15px;color:var(--txt)}
+.sl .sp{font-family:'JetBrains Mono';font-size:10.5px;color:var(--txt3);margin-top:2px}
+.sl.best{border-color:rgba(200,243,59,.4);background:var(--accdim)}
+.sl.best .ss{color:var(--acc)}
+.cmp{display:flex;flex-direction:column;gap:9px}
+.cmprow{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:9px;font-family:'JetBrains Mono';font-size:12px}
+.cmprow .lbl{grid-column:1/4;text-align:center;font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.1em;font-size:10px;color:var(--txt3);margin-bottom:-3px}
+.cmprow .vL{text-align:right;color:var(--txt)}.cmprow .vR{color:var(--txt)}
+.cmpbar{height:7px;background:var(--panel3);border-radius:4px;display:flex;overflow:hidden}
+.cmpbar .a{background:var(--acc);height:100%}.cmpbar .b{background:var(--uefa);height:100%;margin-left:auto}
+.formline{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.fpill{font-family:'JetBrains Mono';font-size:11px;padding:3px 7px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--txt2);display:flex;align-items:center;gap:5px}
+.fpill .rr{width:15px;height:15px;border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:9px;color:#06080B}
+.rr.W{background:var(--good)}.rr.D{background:var(--txt3)}.rr.L{background:var(--bad)}
+.mpath{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mpath .pc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.mpath .pc .pn{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.mpath .pr{display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:11px;color:var(--txt3);padding:2px 0}
+.mpath .pr b{color:var(--acc)}
+.note{font-size:11px;color:var(--txt4);padding:0 22px 18px;line-height:1.5}
+
+.loading{display:grid;place-items:center;min-height:60vh;text-align:center}
+.loading .spin{width:46px;height:46px;border:3px solid var(--line2);border-top-color:var(--acc);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .lt{font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.16em;color:var(--txt2);font-size:14px}
+.loading .ls{font-size:12px;color:var(--txt3);margin-top:6px;font-family:'JetBrains Mono'}
+.btn{font-family:'Saira Condensed';font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--txt2);background:var(--panel);border:1px solid var(--line2);padding:8px 13px;border-radius:8px;cursor:pointer;transition:.14s}
+.btn:hover{color:var(--acc);border-color:var(--acc)}
+.pill-info{font-size:11.5px;color:var(--txt3);font-family:'JetBrains Mono'}
+.foot{text-align:center;color:var(--txt4);font-size:11px;padding:30px 0 10px;font-family:'JetBrains Mono'}
+
+/* ---- strict-sourcing: source rows, [unavailable], build-up, controls ---- */
+.na{color:var(--warn);font-family:'JetBrains Mono';font-size:.92em;font-style:normal;opacity:.85}
+.srcrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;margin-top:12px;padding:11px 14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;font-family:'JetBrains Mono';font-size:11px}
+.srcrow .srclabel{font-family:'Saira Condensed';text-transform:uppercase;letter-spacing:.16em;font-size:10px;color:var(--txt3);font-weight:700;margin-right:2px}
+.srcitem{color:var(--txt2);display:inline-flex;align-items:center;gap:4px}
+.srcitem b{color:var(--txt3);font-weight:500}
+.srcitem.off{opacity:.85}
+.injflag{color:var(--bad);font-size:11px;margin-left:5px;font-weight:700}
+.vs{font-family:'JetBrains Mono';font-weight:700;font-size:12px}
+.vs.vsup{color:var(--acc)} .vs.vsdn{color:var(--bad)} .vs.vseq{color:var(--txt4)}
+.ptable td .ci,.ci{font-family:'JetBrains Mono';font-size:9.5px;color:var(--txt4);font-weight:400;margin-left:2px}
+.buildup{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;font-family:'JetBrains Mono';font-size:12.5px;align-items:center}
+.buildup .bl{color:var(--txt2)}
+.buildup .bl .bsrc{color:var(--txt4);font-size:10px;margin-left:5px}
+.buildup .bw{color:var(--txt3);font-size:11px;text-align:right;min-width:34px}
+.buildup .bw.struck{text-decoration:line-through;opacity:.5}
+.buildup .bv{color:var(--txt);text-align:right;min-width:54px}
+.buildup .bsep{grid-column:1/4;height:1px;background:var(--line);margin:2px 0}
+
+/* toggle + control buttons */
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:'Saira Condensed';font-weight:600;
+  text-transform:uppercase;letter-spacing:.1em;font-size:11.5px;color:var(--txt3);user-select:none}
+.toggle .sw{width:34px;height:19px;border-radius:11px;background:var(--panel3);border:1px solid var(--line2);position:relative;transition:.18s}
+.toggle .sw::after{content:"";position:absolute;top:1px;left:1px;width:15px;height:15px;border-radius:50%;background:var(--txt3);transition:.18s}
+.toggle.on{color:var(--acc)}
+.toggle.on .sw{background:var(--accdim2);border-color:var(--acc)}
+.toggle.on .sw::after{transform:translateX(15px);background:var(--acc)}
+.toggle.up.on{color:var(--warn)} .toggle.up.on .sw{background:rgba(255,155,61,.18);border-color:var(--warn)} .toggle.up.on .sw::after{background:var(--warn)}
+
+/* calibration tracker */
+.calib{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:20px 22px}
+.calib .ring{position:relative;width:96px;height:96px;flex:none}
+.calib .ring .pctval{position:absolute;inset:0;display:grid;place-items:center;font-family:'JetBrains Mono';font-weight:700;font-size:22px;color:var(--acc)}
+.calib .ci-body{flex:1;min-width:200px}
+.calib .ci-body h3{font-size:17px;margin-bottom:6px}
+.calib .ci-body p{font-size:12.5px;color:var(--txt2);max-width:46ch}
+.calib .tally{display:flex;gap:16px;margin-top:10px;font-family:'JetBrains Mono';font-size:12px}
+.calib .tally b{font-size:18px;display:block}
+.cg{color:var(--good)} .cb{color:var(--bad)} .cd{color:var(--txt3)}
+.upbar{background:rgba(255,155,61,.1);border:1px solid rgba(255,155,61,.35);color:var(--warn);
+  font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;font-size:13px;padding:9px 15px;border-radius:10px;margin-bottom:16px}
+
+/* group-stage Win/Draw/Loss surfacing */
+.fxp{padding:5px 0 6px;cursor:pointer;border-bottom:1px solid rgba(28,37,48,.45)}
+.fxp:last-child{border-bottom:none}
+.fxp:hover .fx-t{color:var(--acc)}
+.sc.pred.draw{background:var(--golddim);color:var(--gold);border-color:rgba(246,201,21,.45)}
+.sc .dtag{font-family:'Saira Condensed';font-weight:700;font-size:8px;letter-spacing:.08em;margin-left:5px;vertical-align:middle;opacity:.85}
+.wdlrow{display:flex;margin-top:5px;font-family:'JetBrains Mono';font-size:10px;color:var(--txt3)}
+.wdlrow span{flex:1;text-align:center}
+.wdlrow span b{font-weight:700;color:var(--txt3)}
+.wdlrow span i{font-style:normal;opacity:.55;margin-left:1px}
+.wdlrow span.hi b{color:var(--txt)}
+.wdlrow span.hi.draw b{color:var(--gold)}
+
+@media(max-width:720px){
+  .wrap{padding:0 14px}
+  .hero{grid-template-columns:1fr}
+  .hero-main h2.big{font-size:30px}
+  .ov-grid{grid-template-columns:1fr}
+  .groups{grid-template-columns:1fr}
+  .statline{gap:14px}
+  .topbar{flex-wrap:wrap}
+  .brand .tt h1{font-size:20px}
+  .matchup{grid-template-columns:1fr auto 1fr;gap:4px}
+  .mteam .flag{font-size:34px}
+  .mteam .nm{font-size:16px}
+  .scol{grid-template-columns:repeat(3,1fr)}
+  .modal{max-width:100%}
+  .modal-bg{padding:14px 8px}
+  .bracket{min-width:1140px}
+}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+<svg class="bg-pitch" viewBox="0 0 400 400" fill="none" stroke="#C8F33B" stroke-width="1.4">
+  <rect x="20" y="20" width="360" height="360" rx="4"/><circle cx="200" cy="200" r="56"/>
+  <line x1="20" y1="200" x2="380" y2="200"/><circle cx="200" cy="200" r="2.5" fill="#C8F33B"/>
+  <rect x="20" y="120" width="64" height="160"/><rect x="316" y="120" width="64" height="160"/>
+  <rect x="20" y="160" width="26" height="80"/><rect x="354" y="160" width="26" height="80"/>
+</svg>
+<div class="bg-noise"></div>
+<div id="root"></div>
+
+<!-- ===================== PREDICTION ENGINE (validated in Node) ===================== -->
+<script>
+const WC = (function(){
+"use strict";
+const TEAMS = {
+  MEX:{name:"Mexico",grp:"A",conf:"CONCACAF",host:true},  RSA:{name:"South Africa",grp:"A",conf:"CAF"},
+  KOR:{name:"South Korea",grp:"A",conf:"AFC"},             CZE:{name:"Czechia",grp:"A",conf:"UEFA"},
+  CAN:{name:"Canada",grp:"B",conf:"CONCACAF",host:true},   BIH:{name:"Bosnia & Herz.",grp:"B",conf:"UEFA"},
+  QAT:{name:"Qatar",grp:"B",conf:"AFC"},                   SUI:{name:"Switzerland",grp:"B",conf:"UEFA"},
+  BRA:{name:"Brazil",grp:"C",conf:"CONMEBOL"},             MAR:{name:"Morocco",grp:"C",conf:"CAF"},
+  HAI:{name:"Haiti",grp:"C",conf:"CONCACAF"},              SCO:{name:"Scotland",grp:"C",conf:"UEFA"},
+  USA:{name:"USA",grp:"D",conf:"CONCACAF",host:true},      PAR:{name:"Paraguay",grp:"D",conf:"CONMEBOL"},
+  AUS:{name:"Australia",grp:"D",conf:"AFC"},               TUR:{name:"Türkiye",grp:"D",conf:"UEFA"},
+  GER:{name:"Germany",grp:"E",conf:"UEFA"},                CUW:{name:"Curaçao",grp:"E",conf:"CONCACAF"},
+  CIV:{name:"Côte d'Ivoire",grp:"E",conf:"CAF"},           ECU:{name:"Ecuador",grp:"E",conf:"CONMEBOL"},
+  NED:{name:"Netherlands",grp:"F",conf:"UEFA"},            JPN:{name:"Japan",grp:"F",conf:"AFC"},
+  SWE:{name:"Sweden",grp:"F",conf:"UEFA"},                 TUN:{name:"Tunisia",grp:"F",conf:"CAF"},
+  BEL:{name:"Belgium",grp:"G",conf:"UEFA"},                EGY:{name:"Egypt",grp:"G",conf:"CAF"},
+  IRN:{name:"Iran",grp:"G",conf:"AFC"},                    NZL:{name:"New Zealand",grp:"G",conf:"OFC"},
+  ESP:{name:"Spain",grp:"H",conf:"UEFA"},                  CPV:{name:"Cabo Verde",grp:"H",conf:"CAF"},
+  KSA:{name:"Saudi Arabia",grp:"H",conf:"AFC"},            URU:{name:"Uruguay",grp:"H",conf:"CONMEBOL"},
+  FRA:{name:"France",grp:"I",conf:"UEFA"},                 SEN:{name:"Senegal",grp:"I",conf:"CAF"},
+  IRQ:{name:"Iraq",grp:"I",conf:"AFC"},                    NOR:{name:"Norway",grp:"I",conf:"UEFA"},
+  ARG:{name:"Argentina",grp:"J",conf:"CONMEBOL"},          ALG:{name:"Algeria",grp:"J",conf:"CAF"},
+  AUT:{name:"Austria",grp:"J",conf:"UEFA"},                JOR:{name:"Jordan",grp:"J",conf:"AFC"},
+  POR:{name:"Portugal",grp:"K",conf:"UEFA"},               COD:{name:"DR Congo",grp:"K",conf:"CAF"},
+  UZB:{name:"Uzbekistan",grp:"K",conf:"AFC"},              COL:{name:"Colombia",grp:"K",conf:"CONMEBOL"},
+  ENG:{name:"England",grp:"L",conf:"UEFA"},                CRO:{name:"Croatia",grp:"L",conf:"UEFA"},
+  GHA:{name:"Ghana",grp:"L",conf:"CAF"},                   PAN:{name:"Panama",grp:"L",conf:"CONCACAF"},
+};
+const GROUPS = "ABCDEFGHIJKL".split("");
+
+// --- FIFA ranking points, 11 Jun 2026. Top-19 (Wikipedia) + ranks 20-90 (whereig.com,
+//     cross-checked vs ESPN top-50 search). Now 48/48 — was 19/48 until the gap was pulled.
+const FIFA = {
+  ARG:1877.27,ESP:1874.71,FRA:1870.70,ENG:1828.02,POR:1767.85,BRA:1765.86,MAR:1755.10,NED:1753.57,
+  BEL:1742.24,GER:1735.77,CRO:1714.87,COL:1698.35,MEX:1687.48,SEN:1684.07,URU:1673.07,USA:1671.23,
+  JPN:1661.58,SUI:1650.06,IRN:1619.58,
+  TUR:1605.73,ECU:1598,AUT:1597,KOR:1591.63,AUS:1579,ALG:1571,EGY:1562,CAN:1559,NOR:1557.44,CIV:1540,
+  PAN:1539,SWE:1509,PAR:1505.35,CZE:1505.74,SCO:1503.34,TUN:1476.41,COD:1474.43,UZB:1458.73,QAT:1450.31,
+  IRQ:1446.28,RSA:1428.38,KSA:1423.88,JOR:1387.74,BIH:1387.22,CPV:1371.11,GHA:1346.88,CUW:1294.77,
+  HAI:1293.10,NZL:1275.58,
+};
+// --- World Football Elo (eloratings.net "World.tsv", fetched 26 Jun 2026). Results-based,
+//     responsive, full 48/48 coverage. Cross-checked vs Wikipedia top-20 (ARG 2144, ESP 2134,
+//     FRA 2090, NOR 1951, COL 2006). An INDEPENDENT anchor distinct from FIFA's points formula.
+const ELO = {
+  ARG:2144,ESP:2134,FRA:2090,ENG:2028,BRA:2009,COL:2006,POR:1988,NED:1972,GER:1954,NOR:1951,
+  JPN:1925,SUI:1914,MEX:1912,CRO:1896,MAR:1877,BEL:1869,ECU:1864,URU:1851,AUT:1841,USA:1820,
+  SEN:1817,PAR:1816,TUR:1813,AUS:1799,ALG:1780,IRN:1766,CAN:1748,SCO:1745,EGY:1740,CIV:1728,
+  SWE:1727,KOR:1723,CZE:1680,UZB:1677,COD:1666,PAN:1668,JOR:1632,CPV:1625,BIH:1622,KSA:1593,
+  IRQ:1586,GHA:1584,RSA:1575,TUN:1570,NZL:1549,HAI:1517,CUW:1453,QAT:1411,
+};
+// --- Bookmaker outright odds (American), ESPN/FOX board 24 Jun 2026. null = not listed => [unavailable]
+const ODDS = {
+  FRA:400,ESP:550,ENG:600,ARG:600,POR:1100,BRA:1300,GER:1300,NED:1400,NOR:3000,USA:3500,
+  MAR:4000,JPN:4000,BEL:5000,COL:5000,MEX:5500,SUI:8000,CRO:10000,URU:10000,CIV:10000,SEN:11000,
+  CAN:15000,KOR:15000,AUT:16000,ECU:20000,SWE:20000,AUS:20000,EGY:25000,ALG:30000,SCO:30000,CZE:35000,
+  PAR:45000,GHA:50000,BIH:70000,COD:80000,IRN:100000,KSA:100000,RSA:200000,PAN:200000,NZL:200000,
+  CPV:250000,UZB:250000,QAT:250000,IRQ:250000,CUW:250000, TUR:null,TUN:null,HAI:null,JOR:null,
+};
+// --- Squad market value €m, Transfermarkt (via planetfootball)
+const VALUE = {
+  FRA:1520,ENG:1360,ESP:1220,POR:1010,GER:947,BRA:928,ARG:808,NED:754,NOR:590,BEL:548,
+  CIV:522,SEN:478,TUR:474,MAR:448,SWE:406,CRO:387,USA:386,ECU:369,URU:359,SUI:333,
+  COL:302,JPN:271,ALG:257,AUT:245,GHA:235,CAN:199,MEX:192,CZE:188,SCO:170,PAR:154,
+  BIH:146,COD:144,KOR:139,EGY:116,UZB:85,AUS:77,TUN:70,HAI:56,CPV:49,RSA:49,
+  KSA:41,PAN:35,NZL:34,IRN:32,CUW:26,IRQ:21,JOR:20,QAT:20,
+};
+// --- Historical World Cup performance (Wikipedia). app = total appearances, best = best-ever
+//     finish, titles = WC titles. "—" = debutant (real: zero prior appearances).
+const HISTWC = {
+  MEX:{app:18,best:"QF",titles:0}, RSA:{app:4,best:"GP",titles:0}, KOR:{app:12,best:"SF",titles:0}, CZE:{app:10,best:"RU",titles:0},
+  CAN:{app:3,best:"GP",titles:0},  BIH:{app:2,best:"GP",titles:0}, QAT:{app:2,best:"GP",titles:0},  SUI:{app:13,best:"QF",titles:0},
+  BRA:{app:23,best:"CH",titles:5}, MAR:{app:7,best:"SF",titles:0}, HAI:{app:2,best:"GP",titles:0},  SCO:{app:9,best:"GP",titles:0},
+  USA:{app:12,best:"SF",titles:0}, PAR:{app:9,best:"QF",titles:0}, AUS:{app:7,best:"R16",titles:0}, TUR:{app:3,best:"SF",titles:0},
+  GER:{app:21,best:"CH",titles:4}, CUW:{app:0,best:"—",titles:0},  CIV:{app:4,best:"GP",titles:0},  ECU:{app:5,best:"R16",titles:0},
+  NED:{app:12,best:"RU",titles:0}, JPN:{app:8,best:"R16",titles:0}, SWE:{app:13,best:"RU",titles:0}, TUN:{app:7,best:"GP",titles:0},
+  BEL:{app:15,best:"SF",titles:0}, EGY:{app:4,best:"R16",titles:0}, IRN:{app:7,best:"GP",titles:0},  NZL:{app:3,best:"GP",titles:0},
+  ESP:{app:17,best:"CH",titles:1}, CPV:{app:0,best:"—",titles:0},  KSA:{app:7,best:"R16",titles:0}, URU:{app:15,best:"CH",titles:2},
+  FRA:{app:17,best:"CH",titles:2}, SEN:{app:4,best:"QF",titles:0}, IRQ:{app:2,best:"GP",titles:0},  NOR:{app:4,best:"R16",titles:0},
+  ARG:{app:19,best:"CH",titles:3}, ALG:{app:5,best:"R16",titles:0}, AUT:{app:8,best:"SF",titles:0},  JOR:{app:0,best:"—",titles:0},
+  POR:{app:9,best:"SF",titles:0},  COD:{app:2,best:"GP",titles:0}, UZB:{app:0,best:"—",titles:0},   COL:{app:7,best:"QF",titles:0},
+  ENG:{app:17,best:"CH",titles:1}, CRO:{app:7,best:"RU",titles:0}, GHA:{app:5,best:"QF",titles:0},  PAN:{app:2,best:"GP",titles:0},
+};
+// --- Injuries / absences. Cross-referenced ESPN tracker + soccer26live (25 Jun) + confirmed facts
+// (26 Jun 11:00 IST). pen = importance-weighted impact (GK/star > squad player); a doubtful player
+// carries ~half the weight of one ruled out. FLAGS:
+//   pre:1  = known PRE-tournament (11 Jun) -> also applied in the no-leakage prior/backtest.
+//   (no pre) = IN-tournament (would be leakage in the backtest) -> LIVE model only.
+//   st: out=ruled out | doubt=doubtful | susp=suspension (one game).
+const INJURIES = {
+  BRA:[{n:"Rodrygo",p:"FW",note:"ACL",pen:22,pre:1,st:"out"},{n:"Estêvão",p:"FW",note:"hamstring",pen:12,pre:1,st:"out"},{n:"É. Militão",p:"DF",note:"hamstring",pen:10,pre:1,st:"out"},{n:"Raphinha",p:"FW",note:"hamstring",pen:10,st:"doubt"}],
+  NED:[{n:"X. Simons",p:"MF",note:"ACL",pen:16,pre:1,st:"out"},{n:"M. de Ligt",p:"DF",note:"back surgery",pen:12,pre:1,st:"out"},{n:"J. Timber",p:"DF",note:"groin",pen:9,pre:1,st:"out"},{n:"Schouten",p:"MF",note:"ACL",pen:5,pre:1,st:"out"}],
+  GER:[{n:"ter Stegen",p:"GK",note:"thigh",pen:10,pre:1,st:"out"},{n:"Gnabry",p:"FW",note:"adductor",pen:11,pre:1,st:"out"},{n:"Schlotterbeck",p:"DF",note:"ankle ligament",pen:12,st:"out"},{n:"L. Karl",p:"MF",note:"thigh tear",pen:4,st:"out"}],
+  JPN:[{n:"Mitoma",p:"FW",note:"hamstring",pen:18,pre:1,st:"out"},{n:"Minamino",p:"MF",note:"ACL",pen:7,pre:1,st:"out"}],
+  CAN:[{n:"A. Davies",p:"LB",note:"hamstring (missed MD1-2)",pen:14,pre:1,st:"doubt"},{n:"M. Flores",p:"MF",note:"ACL",pen:6,pre:1,st:"out"},{n:"I. Koné",p:"MF",note:"tibia+fibula fracture",pen:15,st:"out"}],
+  ESP:[{n:"Fermín López",p:"MF",note:"foot",pen:10,pre:1,st:"out"},{n:"M. Merino",p:"MF",note:"foot stress fx",pen:6,st:"doubt"}],
+  USA:[{n:"J. Cardoso",p:"MF",note:"ankle",pen:11,pre:1,st:"out"},{n:"Agyemang",p:"FW",note:"Achilles",pen:5,pre:1,st:"out"},{n:"Pulisic",p:"FW",note:"withdrawn HT v TUR",pen:13,st:"doubt"}],
+  SCO:[{n:"B. Gilmour",p:"MF",note:"knee",pen:11,pre:1,st:"out"}],
+  FRA:[{n:"Ekitiké",p:"FW",note:"Achilles",pen:7,pre:1,st:"out"}],
+  AUS:[{n:"L. Miller",p:"DF",note:"Achilles",pen:7,pre:1,st:"out"}],
+  ARG:[{n:"C. Romero",p:"DF",note:"knee / partial MCL",pen:9,st:"doubt"},{n:"N. Molina",p:"DF",note:"thigh ~2-3wk",pen:6,st:"doubt"}],
+  GHA:[{n:"Kudus",p:"FW",note:"hamstring",pen:9,st:"doubt"}],
+  URU:[{n:"J. Giménez",p:"DF",note:"ankle sprain",pen:6,st:"doubt"}],
+  CPV:[{n:"S. Lopes Cabral",p:"DF",note:"suspended (2 yellows)",pen:5,st:"susp"}],
+  BEL:[{n:"N. Ngoy",p:"DF",note:"suspended (red v IRN)",pen:5,st:"susp"}],
+};
+// --- Real head-to-head, all-time W-D-L from team1 perspective + recent edge & note (Wikipedia/aggregated).
+const H2H = {
+  "ARG|BRA":{w:9,d:5,l:14,recentEdge:0.6,note:"Argentina won last 5 incl. 4-1 (Mar 2025)",src:"Wikipedia"},
+  "ESP|FRA":{w:18,d:7,l:13,recentEdge:0.4,note:"Spain won 2025 Nations Lg SF & Euro 2024 SF",src:"Wikipedia"},
+  "ARG|ENG":{w:2,d:5,l:6,recentEdge:0.0,note:"England 6-2 in officials; Argentina 1986 & 1998 (pens)",src:"Wikipedia"},
+  "ARG|ESP":{w:6,d:2,l:6,recentEdge:0.5,note:"6-6 all-time; Argentina edge recently",src:"Wikipedia"},
+  "ENG|FRA":{w:17,d:5,l:9,recentEdge:0.1,note:"England lead 17-9; 100% record vs FRA at World Cups",src:"Wikipedia"},
+  "BRA|FRA":{w:6,d:3,l:6,recentEdge:-0.2,note:"6-6 all-time; France won 1998 final & 2006 QF",src:"Wikipedia"},
+};
+// --- Penalty shootout strength (Wikipedia). null => default 0.72. Major-tournament record based.
+const SHOOTOUT = {
+  GER:0.82, ENG:0.42, NED:0.40,  // from fetched records; all others null => default
+};
+const SHOOTOUT_DEFAULT = 0.72;
+// --- Per-90 tournament performance (user-supplied, 25 Jun 2026). Each row is one tournament:
+//     [goals/90, conceded/90, shots-on-target/90, opp-SoT/90, GK save%, matches played].
+//     null = stat unavailable for that tournament (dropped from the weighted blend, never guessed).
+//     WC2026 is this tournament's MD1-2 (same as FIXTURES) → excluded from the no-leakage prior.
+const TOURNAMENT_WEIGHTS = {WC2026:1.5,WC2022:0.9,EURO2024:1.1,COPA2024:1.1,AFCON2025:1.1,
+  ASIANCUP:0.9,GOLDCUP25:1.0,NL2425:1.0,AFCON2023:0.7,OFC2024:0.8};
+const TD = {
+  ALG:{WC2026:[1.00,2.00,4.00,5.00,60.0,2],AFCON2025:[1.50,0.56,4.50,2.62,78.6,5],AFCON2023:[1.00,1.33,4.33,3.67,63.6,3]},
+  ARG:{WC2026:[2.50,0.00,5.50,0.50,100.0,2],WC2022:[1.96,0.91,5.35,1.43,38.5,7],COPA2024:[1.42,0.16,5.37,2.21,92.9,6]},
+  AUS:{WC2026:[1.00,0.50,3.00,5.00,81.8,2],WC2022:[0.75,1.50,2.00,4.50,66.7,4],ASIANCUP:[1.51,0.56,3.19,2.44,76.9,5]},
+  AUT:{WC2026:[1.00,1.50,2.50,4.50,62.5,2],EURO2024:[1.50,1.25,5.25,2.75,45.5,4],NL2425:[2.33,0.83,6.17,1.67,50.0,6]},
+  BEL:{WC2026:[0.00,0.50,5.00,3.00,83.0,2],WC2022:[0.33,0.67,3.00,3.33,81.8,3],EURO2024:[0.50,0.25,4.75,3.50,85.7,4],NL2425:[1.00,1.33,5.00,4.50,67.9,6]},
+  BIH:{WC2026:[1.33,2.00,3.67,4.67,50.0,3],NL2425:[0.67,2.83,2.50,6.33,55.3,6]},
+  BRA:{WC2026:[2.33,0.33,6.33,3.67,90.9,3],WC2022:[1.51,0.57,7.55,1.89,70.0,5],COPA2024:[1.25,0.50,3.50,3.25,84.6,4]},
+  CPV:{WC2026:[1.00,1.00,2.50,4.50,77.8,2],AFCON2023:[1.51,0.57,3.56,3.00,81.3,5]},
+  CAN:{WC2026:[2.33,1.00,7.00,2.33,57.1,3],WC2022:[0.33,2.33,1.33,5.00,53.3,3],COPA2024:[0.67,1.17,3.17,4.50,74.1,6],GOLDCUP25:[2.50,0.50,4.25,2.25,71.4,4]},
+  COL:{WC2026:[2.00,0.50,6.50,1.50,66.7,2],COPA2024:[1.89,0.48,3.79,2.68,82.4,6]},
+  COD:{WC2026:[0.50,1.00,1.50,5.00,80.0,2],AFCON2025:[1.15,0.46,3.23,2.77,83.3,4],AFCON2023:[0.82,0.68,2.74,2.18,68.8,7]},
+  CIV:{WC2026:[1.00,1.00,3.00,4.00,75.0,2],AFCON2025:[1.80,1.00,4.00,2.60,57.1,5],AFCON2023:[1.04,1.04,3.52,2.74,60.0,7]},
+  CRO:{WC2026:[1.50,2.00,3.50,6.00,66.7,2],WC2022:[1.04,0.91,3.39,3.91,77.4,7],EURO2024:[0.67,2.00,5.33,5.00,60.0,3],NL2425:[1.08,1.20,4.92,4.44,73.0,8]},
+  CUW:{WC2026:[0.50,3.50,2.50,13.50,73.1,2],GOLDCUP25:[0.33,1.00,2.67,2.00,57.1,3]},
+  CZE:{WC2026:[0.67,2.00,2.67,5.00,60.0,3],EURO2024:[1.00,1.33,6.33,4.33,66.7,3],NL2425:[1.50,1.33,5.00,3.83,65.2,6]},
+  ECU:{WC2026:[0.00,0.50,8.00,3.50,85.7,2],WC2022:[1.33,1.00,3.33,1.00,25.0,3],COPA2024:[1.25,1.00,3.00,3.50,71.4,4]},
+  EGY:{WC2026:[2.00,1.00,5.00,4.00,77.8,2],AFCON2025:[1.23,0.55,3.95,3.82,83.9,7],AFCON2023:[1.62,1.62,4.62,2.08,22.2,4]},
+  ENG:{WC2026:[2.00,1.00,7.00,3.00,60.0,2],WC2022:[2.60,0.80,5.40,2.00,63.6,5],EURO2024:[1.04,0.78,2.73,3.00,73.9,7],NL2425:[2.50,0.50,6.17,2.17,75.0,6]},
+  FRA:{WC2026:[3.00,0.50,6.50,1.00,66.7,2],WC2022:[2.18,1.10,4.52,3.27,70.4,7],EURO2024:[0.32,0.47,3.63,2.68,83.3,6],NL2425:[1.74,1.26,6.29,3.97,67.5,10]},
+  GER:{WC2026:[4.50,1.00,9.50,2.00,50.0,2],WC2022:[2.00,1.67,7.67,4.33,61.5,3],EURO2024:[2.06,0.56,6.04,2.62,71.4,5],NL2425:[2.40,1.20,6.20,4.00,70.7,10]},
+  GHA:{WC2026:[0.50,0.00,1.50,3.50,100.0,2],WC2022:[1.67,2.33,3.00,5.33,58.8,3],AFCON2023:[1.67,2.00,2.67,4.67,57.1,3]},
+  HAI:{WC2026:[0.33,2.67,2.33,6.00,57.9,3],GOLDCUP25:[0.67,1.33,3.67,4.00,66.7,3]},
+  IRN:{WC2026:[1.00,1.00,3.50,7.50,86.7,2],WC2022:[1.33,2.33,2.67,5.00,53.3,3],ASIANCUP:[1.90,1.11,5.08,3.79,65.0,6]},
+  IRQ:{WC2026:[0.50,3.50,0.50,5.00,36.4,2],ASIANCUP:[2.50,1.75,4.25,3.75,53.3,4]},
+  JPN:{WC2026:[3.00,1.00,4.00,3.00,66.7,2],WC2022:[1.15,0.93,3.26,4.15,78.9,4],ASIANCUP:[2.20,1.60,3.60,2.60,42.9,5]},
+  JOR:{WC2026:[1.00,2.50,4.00,6.00,58.3,2],ASIANCUP:[1.57,1.14,5.43,4.00,71.4,7]},
+  KOR:{WC2026:[0.67,1.00,3.67,4.00,75.0,3],WC2022:[1.25,2.00,4.50,4.50,57.9,4],ASIANCUP:[1.35,1.50,5.37,3.90,61.5,6]},
+  MEX:{WC2026:[2.00,0.00,4.33,1.67,100.0,3],WC2022:[0.67,1.00,5.00,1.67,50.0,3],COPA2024:[0.33,0.33,5.67,2.67,88.9,3],GOLDCUP25:[1.50,0.50,6.00,1.83,72.7,6]},
+  MAR:{WC2026:[2.00,1.00,5.33,2.33,62.5,3],WC2022:[0.82,0.55,2.33,1.91,64.3,7],AFCON2025:[1.17,0.26,4.57,1.57,83.3,7],AFCON2023:[1.25,0.75,5.00,1.75,57.1,4]},
+  NED:{WC2026:[3.50,1.50,6.50,5.50,72.7,2],WC2022:[1.89,0.75,3.02,3.96,81.8,5],EURO2024:[1.50,1.00,3.67,3.67,70.8,6],NL2425:[2.16,1.44,5.28,4.08,65.7,8]},
+  NZL:{WC2026:[1.50,2.50,6.50,5.50,54.5,2],OFC2024:[3.50,0.00,null,null,100.0,4]},
+  NOR:{WC2026:[3.00,1.50,6.00,2.50,40.0,2],NL2425:[2.50,1.17,6.17,3.00,58.8,6]},
+  PAN:{WC2026:[0.00,1.00,2.50,2.00,60.0,2],COPA2024:[1.50,2.50,4.00,4.00,44.4,4],GOLDCUP25:[2.75,1.00,6.50,3.75,71.4,4]},
+  PAR:{WC2026:[1.00,2.00,1.50,5.50,66.7,2],COPA2024:[1.00,2.67,5.00,3.33,27.3,3]},
+  POR:{WC2026:[2.50,0.50,5.00,2.00,75.0,2],WC2022:[2.40,1.20,4.80,3.40,64.7,5],EURO2024:[0.53,0.53,4.41,2.29,78.6,5],NL2425:[1.87,1.03,5.06,4.67,77.1,10]},
+  QAT:{WC2026:[0.67,3.33,2.33,7.33,54.5,3],WC2022:[0.33,2.33,2.00,3.67,41.7,3],ASIANCUP:[1.77,0.68,4.36,4.09,82.1,7]},
+  KSA:{WC2026:[0.50,2.50,2.00,9.00,73.7,2],WC2022:[1.00,1.67,2.67,6.00,73.7,3],ASIANCUP:[1.15,0.46,5.08,2.33,77.8,4],GOLDCUP25:[0.50,1.00,2.25,4.00,75.0,4]},
+  SCO:{WC2026:[0.33,1.33,2.33,4.33,66.7,3],EURO2024:[0.33,2.33,1.00,6.00,63.2,3],NL2425:[1.17,1.33,3.00,4.83,71.4,6]},
+  SEN:{WC2026:[1.50,3.00,3.00,7.50,57.1,2],WC2022:[1.25,1.75,3.00,3.50,50.0,4],AFCON2025:[1.77,0.27,7.36,2.18,86.7,7],AFCON2023:[2.08,0.47,3.00,1.85,75.0,4]},
+  RSA:{WC2026:[0.67,1.00,3.33,3.33,66.7,3],AFCON2025:[1.50,1.25,5.75,3.50,60.0,4],AFCON2023:[0.91,0.39,4.30,3.00,87.0,7]},
+  ESP:{WC2026:[1.50,0.00,7.50,1.00,100.0,2],WC2022:[2.09,0.69,3.69,2.08,66.7,4],EURO2024:[1.91,0.41,5.86,2.73,81.0,7],NL2425:[2.34,1.40,6.75,3.38,60.5,10]},
+  SWE:{WC2026:[3.00,3.00,7.50,4.50,33.3,2],NL2425:[3.17,0.67,10.33,3.50,80.0,6]},
+  SUI:{WC2026:[2.33,1.00,6.00,4.67,78.6,3],WC2022:[1.25,2.25,3.00,5.75,60.9,4],EURO2024:[1.50,0.75,3.94,2.25,66.7,5],NL2425:[1.00,2.33,3.67,6.17,57.6,6]},
+  TUN:{WC2026:[0.50,4.50,1.00,6.00,18.2,2],WC2022:[0.33,0.33,2.67,3.33,90.0,3],AFCON2025:[1.62,1.40,3.23,2.08,33.3,4],AFCON2023:[0.33,0.67,2.33,3.00,71.4,3]},
+  TUR:{WC2026:[0.00,1.50,6.50,3.00,50.0,2],EURO2024:[1.60,1.20,4.40,4.40,63.6,5],NL2425:[1.50,1.00,6.33,3.17,66.7,6]},
+  USA:{WC2026:[2.00,0.50,4.00,1.50,66.7,2],WC2022:[0.75,1.00,3.25,2.75,66.7,4],COPA2024:[1.00,1.00,4.33,4.00,75.0,3],GOLDCUP25:[2.17,1.00,5.67,3.67,72.7,6]},
+  URU:{WC2026:[1.50,1.50,6.00,3.50,57.1,2],WC2022:[0.67,0.67,3.33,1.67,71.4,3],COPA2024:[1.83,0.67,4.83,3.00,77.8,6]},
+  UZB:{WC2026:[0.50,4.00,2.00,6.50,38.5,2],ASIANCUP:[1.31,0.37,3.56,1.69,70.0,5]},
+};
+// --- Model PARAMETERS (design choices, user-specified) -----------------------
+const CONTINENTAL = {CONMEBOL:14,UEFA:8,AFC:-6,CAF:0,CONCACAF:0,OFC:0};
+const HOST_BUMP = 12;
+// Source provenance for the citation rows
+const SOURCES = {
+  results:{label:"Results",src:"espn.com",ok:true},
+  fifa:{label:"FIFA ranking",src:"wikipedia.org / whereig.com",ok:true},
+  elo:{label:"World Football Elo",src:"eloratings.net",ok:true},
+  tdata:{label:"Per-90 form (xG)",src:"tournament box scores",ok:true},
+  value:{label:"Squad value",src:"transfermarkt.com",ok:true},
+  histwc:{label:"WC history",src:"wikipedia.org",ok:true},
+  injuries:{label:"Injuries+susp.",src:"espn.com / soccer26live (26 Jun)",ok:true},
+  squads:{label:"Squads",src:"wikipedia.org",ok:true,partial:true},
+  h2h:{label:"H2H",src:"wikipedia.org",ok:true,partial:true},
+  shootout:{label:"Shootouts",src:"wikipedia.org",ok:true,partial:true},
+  market:{label:"Market (benchmark only)",src:"espn.com",ok:true,partial:true,benchmark:true},
+  oddsXcheck:{label:"Odds cross-check",src:"oddsportal.com",ok:false},
+  h2hFull:{label:"Full H2H",src:"11v11.com",ok:false},
+};
+
+const FIXTURES = [
+  ["MEX","RSA",2,0,"Jun 11",1,true],["KOR","CZE",2,1,"Jun 11",1,true],
+  ["CZE","RSA",1,1,"Jun 18",2,true],["MEX","KOR",1,0,"Jun 18",2,true],
+  ["RSA","KOR",1,0,"Jun 24",3,true],["MEX","CZE",3,0,"Jun 24",3,true],
+  ["CAN","BIH",1,1,"Jun 12",1,true],["QAT","SUI",1,1,"Jun 13",1,true],
+  ["SUI","BIH",4,1,"Jun 18",2,true],["CAN","QAT",6,0,"Jun 18",2,true],
+  ["SUI","CAN",3,1,"Jun 24",3,true],["BIH","QAT",3,1,"Jun 24",3,true],
+  ["BRA","MAR",1,1,"Jun 13",1,true],["HAI","SCO",0,1,"Jun 13",1,true],
+  ["SCO","MAR",0,1,"Jun 19",2,true],["BRA","HAI",3,0,"Jun 19",2,true],
+  ["SCO","BRA",0,3,"Jun 24",3,true],["MAR","HAI",4,2,"Jun 24",3,true],
+  ["USA","PAR",4,1,"Jun 12",1,true],["AUS","TUR",2,0,"Jun 13",1,true],
+  ["USA","AUS",2,0,"Jun 19",2,true],["TUR","PAR",0,1,"Jun 19",2,true],
+  ["TUR","USA",3,2,"Jun 25",3,true],["PAR","AUS",0,0,"Jun 25",3,true],
+  ["GER","CUW",7,1,"Jun 14",1,true],["CIV","ECU",1,0,"Jun 14",1,true],
+  ["GER","CIV",2,1,"Jun 20",2,true],["ECU","CUW",0,0,"Jun 20",2,true],
+  ["ECU","GER",2,1,"Jun 25",3,true],["CUW","CIV",0,2,"Jun 25",3,true],
+  ["NED","JPN",2,2,"Jun 14",1,true],["SWE","TUN",5,1,"Jun 14",1,true],
+  ["NED","SWE",5,1,"Jun 20",2,true],["TUN","JPN",0,4,"Jun 20",2,true],
+  ["JPN","SWE",1,1,"Jun 25",3,true],["TUN","NED",1,3,"Jun 25",3,true],
+  ["BEL","EGY",1,1,"Jun 15",1,true],["IRN","NZL",2,2,"Jun 15",1,true],
+  ["BEL","IRN",0,0,"Jun 21",2,true],["NZL","EGY",1,3,"Jun 21",2,true],
+  ["EGY","IRN",1,1,"Jun 26",3,true],["NZL","BEL",1,5,"Jun 26",3,true],
+  ["ESP","CPV",0,0,"Jun 15",1,true],["KSA","URU",1,1,"Jun 15",1,true],
+  ["ESP","KSA",4,0,"Jun 21",2,true],["URU","CPV",2,2,"Jun 21",2,true],
+  ["CPV","KSA",0,0,"Jun 26",3,true],["URU","ESP",0,1,"Jun 26",3,true],
+  ["FRA","SEN",3,1,"Jun 16",1,true],["IRQ","NOR",1,4,"Jun 16",1,true],
+  ["FRA","IRQ",3,0,"Jun 22",2,true],["NOR","SEN",3,2,"Jun 22",2,true],
+  ["NOR","FRA",1,4,"Jun 26",3,true],["SEN","IRQ",5,0,"Jun 26",3,true],
+  ["ARG","ALG",3,0,"Jun 16",1,true],["AUT","JOR",3,1,"Jun 16",1,true],
+  ["ARG","AUT",2,0,"Jun 22",2,true],["JOR","ALG",1,2,"Jun 22",2,true],
+  ["ALG","AUT",3,3,"Jun 27",3,true],["JOR","ARG",1,3,"Jun 27",3,true],
+  ["POR","COD",1,1,"Jun 17",1,true],["UZB","COL",1,3,"Jun 17",1,true],
+  ["POR","UZB",5,0,"Jun 23",2,true],["COL","COD",1,0,"Jun 23",2,true],
+  ["COL","POR",0,0,"Jun 27",3,true],["COD","UZB",3,1,"Jun 27",3,true],
+  ["ENG","CRO",4,2,"Jun 17",1,true],["GHA","PAN",1,0,"Jun 17",1,true],
+  ["ENG","GHA",0,0,"Jun 23",2,true],["PAN","CRO",0,1,"Jun 23",2,true],
+  ["PAN","ENG",0,2,"Jun 27",3,true],["CRO","GHA",2,1,"Jun 27",3,true],
+];
+const R32 = [
+  {id:73,home:{t:"2",g:"A"},away:{t:"2",g:"B"}},{id:74,home:{t:"1",g:"E"},away:{t:"3",set:"ABCDF"}},
+  {id:75,home:{t:"1",g:"F"},away:{t:"2",g:"C"}},{id:76,home:{t:"1",g:"C"},away:{t:"2",g:"F"}},
+  {id:77,home:{t:"1",g:"I"},away:{t:"3",set:"CDFGH"}},{id:78,home:{t:"2",g:"E"},away:{t:"2",g:"I"}},
+  {id:79,home:{t:"1",g:"A"},away:{t:"3",set:"CEFHI"}},{id:80,home:{t:"1",g:"L"},away:{t:"3",set:"EHIJK"}},
+  {id:81,home:{t:"1",g:"D"},away:{t:"3",set:"BEFIJ"}},{id:82,home:{t:"1",g:"G"},away:{t:"3",set:"AEHIJ"}},
+  {id:83,home:{t:"2",g:"K"},away:{t:"2",g:"L"}},{id:84,home:{t:"1",g:"H"},away:{t:"2",g:"J"}},
+  {id:85,home:{t:"1",g:"B"},away:{t:"3",set:"EFGIJ"}},{id:86,home:{t:"1",g:"J"},away:{t:"2",g:"H"}},
+  {id:87,home:{t:"1",g:"K"},away:{t:"3",set:"DEIJL"}},{id:88,home:{t:"2",g:"D"},away:{t:"2",g:"G"}},
+];
+const THIRD_SLOTS = [{id:74,set:"ABCDF"},{id:77,set:"CDFGH"},{id:79,set:"CEFHI"},{id:80,set:"EHIJK"},
+  {id:81,set:"BEFIJ"},{id:82,set:"AEHIJ"},{id:85,set:"EFGIJ"},{id:87,set:"DEIJL"}];
+const LATER = [
+  {id:89,a:74,b:77,rd:"R16"},{id:90,a:73,b:75,rd:"R16"},{id:91,a:76,b:78,rd:"R16"},{id:92,a:79,b:80,rd:"R16"},
+  {id:93,a:83,b:84,rd:"R16"},{id:94,a:81,b:82,rd:"R16"},{id:95,a:86,b:88,rd:"R16"},{id:96,a:85,b:87,rd:"R16"},
+  {id:97,a:89,b:90,rd:"QF"},{id:98,a:93,b:94,rd:"QF"},{id:99,a:91,b:92,rd:"QF"},{id:100,a:95,b:96,rd:"QF"},
+  {id:101,a:97,b:98,rd:"SF"},{id:102,a:99,b:100,rd:"SF"},{id:104,a:101,b:102,rd:"F"},
+];
+
+// --- blend weights (composite rating) — INDEPENDENT SIGNALS ONLY, no bookmaker odds.
+// The model forms its own view; odds are kept solely as an external benchmark for the UI.
+// 5 signals: World-Football Elo (primary — the strongest results-based rating), FIFA points, squad
+// value, tournament form (xG-blended), WC pedigree. RE-TUNED on the 60 completed games: the blend
+// leans harder on Elo and lighter on squad value, which proved misleading this tournament (it
+// over-rated Türkiye, who lost to AUS & PAR). Weights renormalise over whatever a team has.
+const WEIGHTS = {fifa:0.22, elo:0.36, value:0.16, form:0.12, hist:0.14};
+// MU0 = league-baseline goals per side for two AVERAGE teams (attack=defence=1). Total ~2*MU0.
+// RHO = Dixon-Coles low-score correction (intl football has more 0-0/1-1 draws than independent
+// Poisson). All λ-params grid-tuned on the 60 completed games (no-leakage prior) to minimise RPS
+// while holding winner accuracy; KEXP raised to 0.56 (the convincing favourite wins — MEX/BRA/MAR
+// 3-0+ — showed the model had been slightly UNDER-confident). avg λ ≈ actual goals (~2.97).
+const MU0=1.30,KEXP=0.56,RDIV=200,HOME_MULT=1.10,AWAY_MULT=0.92,ALT_MULT=1.05,ALT_OPP=0.95,RHO=-0.16;
+const FORM_DECAY=0.6;
+// --- attack/defence (bivariate Poisson) params, built from TD --------------------------------
+const XG_SOT=0.32;        // synthetic xG per shot-on-target (user-specified)
+const GOAL_W=0.45;        // scoring/conceding rate = GOAL_W*real goals + (1-GOAL_W)*synthetic xG
+const TD_TAU=7.0;         // Bayes pseudo-count: openness weight w=wmp/(wmp+TD_TAU); low data => neutral
+const OPENNESS_P=0.5;     // how strongly an "open" style scales BOTH scoring and conceding
+const LOWCONF_MP=8.0;     // weighted matches below this => low-confidence (thin non-WC history)
+const GK_COEF=0.25;       // GK adjustment: opp save% above avg suppresses goals (small — mostly in def rate)
+const AD_CLAMP=[0.30,2.6];// guard rails on attack & defence multipliers
+let CUR_AD=null;          // module-level attack/defence map in force (set by effective/priorRatings)
+function clamp(x,lo,hi){return Math.max(lo,Math.min(hi,x));}
+function dcTau(i,j,la,lb){ if(!RHO)return 1;
+  if(i===0&&j===0)return Math.max(0.05,1-la*lb*RHO); if(i===0&&j===1)return Math.max(0.05,1+la*RHO);
+  if(i===1&&j===0)return Math.max(0.05,1+lb*RHO);   if(i===1&&j===1)return Math.max(0.05,1-RHO); return 1; }
+
+function devigOdds(){
+  const raw={}; let sum=0;
+  for(const k in TEAMS){const o=ODDS[k]; if(o==null){raw[k]=null;continue;} const imp=100/(o+100); raw[k]=imp; sum+=imp;}
+  const p={}; for(const k in TEAMS) p[k]=raw[k]==null?null:raw[k]/sum;
+  return p;
+}
+function oddsRating(p){ return p==null?null:clamp(2150+111*Math.log(Math.max(p,1e-6)),1300,1985); } // benchmark only
+function valueRating(v){ return v==null?null:clamp(1020+120*Math.log(Math.max(v,1)),1350,1925); }
+function fifaRating(pts){ return pts==null?null:clamp(pts,1300,1950); }
+const HIST_TIER={CH:100,RU:72,SF:55,QF:38,R16:26,R32:18,GP:12,"—":0};  // best WC finish -> pedigree points
+function histRating(k){const h=HISTWC[k]; if(!h)return null;
+  const raw=(HIST_TIER[h.best]||0)+h.titles*9+Math.min(h.app,23)*1.0;
+  return clamp(1380+raw*3.10,1380,1905);}
+
+// time-decayed tournament form -> a strength rating
+function formData(){
+  const wpts={},wgames={},wgd={},pts={},gd={}; for(const k in TEAMS){wpts[k]=0;wgames[k]=0;wgd[k]=0;pts[k]=0;gd[k]=0;}
+  let maxMd=0; for(const f of FIXTURES) if(f[6]) maxMd=Math.max(maxMd,f[5]);
+  for(const f of FIXTURES){ if(!f[6])continue; const w=Math.pow(FORM_DECAY,maxMd-f[5]);
+    const h=f[0],a=f[1],hg=f[2],ag=f[3];
+    let ph=hg>ag?3:hg===ag?1:0, pa=ag>hg?3:hg===ag?1:0;
+    wpts[h]+=w*ph; wpts[a]+=w*pa; wgames[h]+=w; wgames[a]+=w;
+    wgd[h]+=w*(hg-ag); wgd[a]+=w*(ag-hg); gd[h]+=hg-ag; gd[a]+=ag-hg; pts[h]+=ph; pts[a]+=pa;
+  }
+  return {wpts,wgames,wgd,pts,gd};
+}
+function formRating(fd,k){
+  if(fd.wgames[k]===0) return null;
+  const ppg=fd.wpts[k]/fd.wgames[k];                 // 0..3 decayed
+  const gdpg=fd.wgd[k]/fd.wgames[k];                 // decayed goal diff per game
+  return clamp(1560 + 52*(ppg-1.3) + 26*gdpg, 1380, 1820);
+}
+// World Football Elo mapped affinely onto the FIFA-points band so signals are comparable
+// (anchored ARG 2144->~1877; slope matches FIFA's spread). Independent of FIFA's own formula.
+function eloRating(e){ return e==null?null:clamp(629+0.582*e,1300,1980); }
+
+// Weighted merge of a team's tournament rows -> per-90 attack/defence rates.
+// weight = TOURNAMENT_WEIGHTS[t] * matches-played. Per-stat nulls are skipped (never guessed).
+// includeWC=false drops WC2026 (this tournament) so the prior stays leakage-free for the backtest.
+function mergeTD(code,includeWC){
+  const rows=TD[code]; if(!rows) return null;
+  const acc=[0,0,0,0,0],wsum=[0,0,0,0,0]; let wmp=0;
+  for(const t in rows){ if(!includeWC && t==="WC2026") continue;
+    const r=rows[t],tw=TOURNAMENT_WEIGHTS[t]||1,mp=r[5],w=tw*mp; wmp+=w;
+    for(let i=0;i<5;i++){ if(r[i]!=null){ acc[i]+=w*r[i]; wsum[i]+=w; } } }
+  if(wmp===0) return null;
+  const av=i=>wsum[i]>0?acc[i]/wsum[i]:null;
+  const gls=av(0),ga=av(1),sot=av(2),osot=av(3),sv=av(4);
+  const xg=sot!=null?sot*XG_SOT:null, xga=osot!=null?osot*XG_SOT:null;       // synthetic xG
+  const atk=(gls!=null&&xg!=null)?GOAL_W*gls+(1-GOAL_W)*xg:(gls!=null?gls:xg);
+  const def=(ga!=null&&xga!=null)?GOAL_W*ga+(1-GOAL_W)*xga:(ga!=null?ga:xga);
+  return {gls,ga,sot,osot,sv,xg,xga,atk,def,wmp};
+}
+function meanRating(rmap){let s=0,n=0;for(const k in TEAMS){s+=rmap[k];n++;}return n?s/n:1500;}
+// Build the attack/defence multiplier map. Two orthogonal axes (kept deliberately conservative —
+// the per-90 samples are small, so only ONE scalar per team is data-driven):
+//   * DOMINANCE (who is better) -> rating-implied sp (the rating already corrects for schedule).
+//   * OPENNESS (high-event vs compact) -> RAW total goals (for+against), which is schedule-robust
+//     (a true end-to-end side scores AND concedes more vs anyone) and DECOUPLES attack from defence
+//     (Sweden high-both; Italy low-both). Bayes weight w=wmp/(wmp+TD_TAU) shrinks it toward neutral.
+function buildAD(rmap,includeWC){
+  const td={}; let stot=0,ntot=0,ssv=0,nsv=0;
+  for(const k in TEAMS){ const m=mergeTD(k,includeWC,false); td[k]=m;   // RAW for openness
+    if(m&&m.atk!=null&&m.def!=null){ stot+=(m.atk+m.def); ntot++; }
+    if(m&&m.sv!=null){ ssv+=m.sv; nsv++; } }
+  const TOTAVG=ntot>0?stot/ntot:2.6;
+  const SVAVG=nsv>0?ssv/nsv:68;
+  const ravg=meanRating(rmap);
+  const AD={_TOTAVG:TOTAVG,_SVAVG:SVAVG};
+  for(const k in TEAMS){
+    const sp=Math.exp(KEXP*(rmap[k]-ravg)/RDIV);
+    const m=td[k];
+    let o=1,w=0,wmp=0,lc=true,sv=SVAVG;
+    if(m){ wmp=m.wmp; lc=m.wmp<LOWCONF_MP; if(m.sv!=null)sv=m.sv;
+      if(m.atk!=null&&m.def!=null){ w=m.wmp/(m.wmp+TD_TAU);
+        const oObs=(m.atk+m.def)/TOTAVG; o=Math.exp(w*Math.log(Math.max(oObs,0.35))); } }
+    const op=Math.pow(o,OPENNESS_P);
+    AD[k]={A:clamp(sp*op,AD_CLAMP[0],AD_CLAMP[1]),D:clamp(op/sp,AD_CLAMP[0],AD_CLAMP[1]),sv,wmp,lowconf:lc};
+  }
+  return AD;
+}
+
+// Shared rating core. includeWC=true is the LIVE model; false is the no-leakage pre-tournament
+// prior (drops WC2026 from form + attack/defence). Sets CUR_AD so xgCode uses the matching profiles.
+function computeRatings(includeWC,W){
+  const eff={}, detail={};
+  const fd=(includeWC && W.form!=null)?formData():null;   // WC2026 decayed form — LIVE only (leakage-safe)
+  for(const k in TEAMS){
+    const sig={ fifa:fifaRating(FIFA[k]), elo:eloRating(ELO[k]), value:valueRating(VALUE[k]),
+                form:fd?formRating(fd,k):null, hist:histRating(k) };
+    let num=0,den=0; const used={};
+    for(const s in W){ if(sig[s]!=null){ num+=W[s]*sig[s]; den+=W[s]; used[s]=true; } else used[s]=false; }
+    const composite = den>0 ? num/den : 1500;
+    // LIVE counts every absence; the no-leakage prior counts only pre-tournament ones (pre:1).
+    const injArr=INJURIES[k]||[]; let injRaw=0; for(const x of injArr){ if(includeWC||x.pre) injRaw+=x.pen; } const inj=-Math.min(injRaw,50);
+    const cont=CONTINENTAL[TEAMS[k].conf]||0;
+    const host=TEAMS[k].host?HOST_BUMP:0;
+    eff[k]=composite+inj+cont+host;
+    detail[k]={sig, used, composite, inj, cont, host, final:eff[k], wDen:den};
+  }
+  const AD=buildAD(eff,includeWC); CUR_AD=AD;   // attack/defence profiles in force for xgCode
+  return {eff,detail,AD};
+}
+function effectiveRatings(){
+  const fd=formData();
+  const p=devigOdds();   // market implied probs — computed for the UI benchmark ONLY, not blended
+  const {eff,detail,AD}=computeRatings(true,WEIGHTS);
+  for(const k in TEAMS){ const d=detail[k]; d.marketP=p[k]; d.gd=fd.gd[k]; d.pts=fd.pts[k];
+    d.A=AD[k].A; d.D=AD[k].D; d.lowconf=AD[k].lowconf; d.wmp=AD[k].wmp; }
+  return {eff,detail,marketP:p,AD};
+}
+
+function h2hDelta(h,a){
+  const key=H2H[h+"|"+a]?h+"|"+a:(H2H[a+"|"+h]?a+"|"+h:null); if(!key) return 0;
+  const r=H2H[key]; const tot=r.w+r.d+r.l||1; const wr=(r.w-r.l)/tot;
+  const edge=0.45*wr+0.55*r.recentEdge; const delta=clamp(14*edge,-10,10);
+  return key===h+"|"+a?delta:-delta;
+}
+function shootoutP(h,a){ const sh=SHOOTOUT[h]!=null?SHOOTOUT[h]:SHOOTOUT_DEFAULT, sa=SHOOTOUT[a]!=null?SHOOTOUT[a]:SHOOTOUT_DEFAULT; return sh/(sh+sa); }
+
+const FACTS=[1,1,2,6,24,120,720,5040,40320,362880,3628800];
+function fact(n){return FACTS[n]!==undefined?FACTS[n]:FACTS[10]*Math.pow(11,n-10);}
+function poissonPmf(k,l){return Math.exp(-l)*Math.pow(l,k)/fact(k);}
+
+function xgCode(eff,h,a,isGroup,upset){
+  const dh=h2hDelta(h,a); const k=KEXP*(upset?0.62:1);
+  let la,lb; const ad=CUR_AD;
+  if(ad&&ad[h]&&ad[a]){
+    // bivariate Poisson: λ = league baseline × scorer's ATTACK × opponent's DEFENCE(-conceded).
+    // attack & defence are decoupled real profiles (Bayes-shrunk to the rating prior).
+    la=MU0*ad[h].A*ad[a].D; lb=MU0*ad[a].A*ad[h].D;
+    la*=Math.exp(k*dh/RDIV); lb*=Math.exp(-k*dh/RDIV);            // real H2H nudge
+    la*=clamp(1-GK_COEF*((ad[a].sv-ad._SVAVG)/100),0.80,1.20);    // opp GK save% suppresses goals
+    lb*=clamp(1-GK_COEF*((ad[h].sv-ad._SVAVG)/100),0.80,1.20);
+  } else {
+    const sa=(eff[h]+dh)/RDIV, sb=(eff[a]-dh)/RDIV;               // symmetric fallback (no TD)
+    la=MU0*Math.exp(k*(sa-sb)); lb=MU0*Math.exp(k*(sb-sa));
+  }
+  if(isGroup){ const hh=TEAMS[h].host,ha=TEAMS[a].host;
+    if(hh&&!ha){la*=HOME_MULT;lb*=AWAY_MULT;} else if(ha&&!hh){la*=AWAY_MULT;lb*=HOME_MULT;}
+    if(h==="MEX"){la*=ALT_MULT;lb*=ALT_OPP;} else if(a==="MEX"){la*=ALT_OPP;lb*=ALT_MULT;} }
+  if(upset){ la=0.7*la+0.3*MU0; lb=0.7*lb+0.3*MU0; }
+  return [clamp(la,0.15,6.6),clamp(lb,0.15,6.6)];
+}
+function matchProbsCode(eff,h,a,isGroup,upset,maxg){maxg=maxg||12;
+  const r=xgCode(eff,h,a,isGroup,upset),la=r[0],lb=r[1],pa=[],pb=[];
+  for(let i=0;i<=maxg;i++){pa.push(poissonPmf(i,la));pb.push(poissonPmf(i,lb));}
+  let pH=0,pD=0,pA=0,best=-1,bs=[0,0];const grid=[];
+  for(let i=0;i<=maxg;i++)for(let j=0;j<=maxg;j++){const pp=pa[i]*pb[j]*dcTau(i,j,la,lb);
+    if(i>j)pH+=pp;else if(i===j)pD+=pp;else pA+=pp; if(pp>best){best=pp;bs=[i,j];} if(i<=6&&j<=6)grid.push({i,j,p:pp});}
+  const tot=pH+pD+pA||1; pH/=tot; pD/=tot; pA/=tot;   // normalise so Win/Draw/Loss sum to exactly 100%
+  grid.sort((x,y)=>y.p-x.p);
+  return {la,lb,pHome:pH,pDraw:pD,pAway:pA,ml:bs,top:grid.slice(0,6),h2h:h2hDelta(h,a)};
+}
+function modalScoreCode(eff,h,a,isGroup,outcome){const r=xgCode(eff,h,a,isGroup,false),la=r[0],lb=r[1];let best=-1,bs=[0,0];
+  for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const ok=outcome==="H"?i>j:outcome==="D"?i===j:i<j;if(!ok)continue;
+    const pp=poissonPmf(i,la)*poissonPmf(j,lb)*dcTau(i,j,la,lb);if(pp>best){best=pp;bs=[i,j];}}return bs;}
+
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=(a+0x6D2B79F5)|0;
+  let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function samplePoisson(l,rng){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=rng();}while(p>L);return k-1;}
+
+let CMP_EFF=null;
+// FIFA 2026 group tiebreak: 1) points 2) goal difference 3) goals for — all official.
+function cmpTeam(x,y){if(y.pts!==x.pts)return y.pts-x.pts;if(y.gd!==x.gd)return y.gd-x.gd;
+  if(y.gf!==x.gf)return y.gf-x.gf;return (CMP_EFF?CMP_EFF[y.code]-CMP_EFF[x.code]:0);}
+// FIFA step 4 (only between teams still level on pts/GD/GF): head-to-head mini-table
+// — points, then GD, then GF in the matches among the tied teams; rating proxies fair-play/lots.
+function h2hMini(codes,results){const set=new Set(codes);const m={};for(const c of codes)m[c]={pts:0,gd:0,gf:0};
+  for(const r of results){const[h,a,hg,ag]=r;if(!set.has(h)||!set.has(a))continue;
+    m[h].gf+=hg;m[h].gd+=hg-ag;m[a].gf+=ag;m[a].gd+=ag-hg;
+    if(hg>ag)m[h].pts+=3;else if(hg<ag)m[a].pts+=3;else{m[h].pts++;m[a].pts++;}}return m;}
+function computeTables(results){const T={};
+  for(const k in TEAMS)T[k]={code:k,grp:TEAMS[k].grp,pts:0,gd:0,gf:0,ga:0,w:0,d:0,l:0,pld:0};
+  for(const r of results){const h=r[0],a=r[1],hg=r[2],ag=r[3];
+    T[h].gf+=hg;T[h].ga+=ag;T[h].gd+=hg-ag;T[h].pld++;T[a].gf+=ag;T[a].ga+=hg;T[a].gd+=ag-hg;T[a].pld++;
+    if(hg>ag){T[h].pts+=3;T[h].w++;T[a].l++;}else if(hg<ag){T[a].pts+=3;T[a].w++;T[h].l++;}else{T[h].pts++;T[a].pts++;T[h].d++;T[a].d++;}}
+  const bg={};for(const g of GROUPS)bg[g]=[];for(const k in T)bg[T[k].grp].push(T[k]);
+  for(const g of GROUPS){const arr=bg[g];arr.sort(cmpTeam);
+    for(let i=0;i<arr.length;){let j=i+1;
+      while(j<arr.length&&arr[j].pts===arr[i].pts&&arr[j].gd===arr[i].gd&&arr[j].gf===arr[i].gf)j++;
+      if(j-i>1){const sub=arr.slice(i,j);const mini=h2hMini(sub.map(t=>t.code),results);
+        sub.sort((x,y)=>{const mx=mini[x.code],my=mini[y.code];
+          if(my.pts!==mx.pts)return my.pts-mx.pts;if(my.gd!==mx.gd)return my.gd-mx.gd;if(my.gf!==mx.gf)return my.gf-mx.gf;
+          return (CMP_EFF?CMP_EFF[y.code]-CMP_EFF[x.code]:0);});
+        for(let k=0;k<sub.length;k++)arr[i+k]=sub[k];}
+      i=j;}}
+  return bg;}
+function bestThirds(bg){const t=GROUPS.map(g=>bg[g][2]);t.sort(cmpTeam);return t.slice(0,8);}
+function assignThirds(thirds){const slots=THIRD_SLOTS.map(s=>({id:s.id,set:s.set}));const used={},out={};
+  function bt(i){if(i===slots.length)return true;const s=slots[i];
+    for(const th of thirds){if(used[th.code])continue;if(s.set.includes(th.grp)){used[th.code]=true;out[s.id]=th.code;if(bt(i+1))return true;used[th.code]=false;delete out[s.id];}}return false;}
+  slots.sort((p,q)=>thirds.filter(t=>p.set.includes(t.grp)).length-thirds.filter(t=>q.set.includes(t.grp)).length);
+  if(bt(0))return out;const fb={};let idx=0;for(const s of THIRD_SLOTS)fb[s.id]=thirds[idx++].code;return fb;}
+function knockoutWinner(eff,h,a,rng,upset){const r=xgCode(eff,h,a,false,upset);let hg=samplePoisson(r[0],rng),ag=samplePoisson(r[1],rng);
+  if(hg===ag){hg+=samplePoisson(r[0]*0.35,rng);ag+=samplePoisson(r[1]*0.35,rng);
+    if(hg===ag){return rng()<shootoutP(h,a)?h:a;}}return hg>ag?h:a;}
+function resolveSlot(ref,bg,ta,id){if(ref.t==="1")return bg[ref.g][0].code;if(ref.t==="2")return bg[ref.g][1].code;if(ref.t==="3")return ta[id];return null;}
+
+function simulateOnce(eff,rng,upset){CMP_EFF=eff;const results=[];
+  for(const f of FIXTURES){if(f[6]){results.push([f[0],f[1],f[2],f[3]]);}
+    else{const r=xgCode(eff,f[0],f[1],true,upset);results.push([f[0],f[1],samplePoisson(r[0],rng),samplePoisson(r[1],rng)]);}}
+  const bg=computeTables(results);const thirds=bestThirds(bg);const ta=assignThirds(thirds);
+  const winners={};const reached={R16:new Set(),QF:new Set(),SF:new Set(),F:new Set()};
+  for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);winners[m.id]=knockoutWinner(eff,hc,ac,rng,upset);}
+  for(const m of LATER){const hc=winners[m.a],ac=winners[m.b];const w=knockoutWinner(eff,hc,ac,rng,upset);winners[m.id]=w;
+    if(m.rd==="R16"){reached.R16.add(hc);reached.R16.add(ac);}if(m.rd==="QF"){reached.QF.add(hc);reached.QF.add(ac);}
+    if(m.rd==="SF"){reached.SF.add(hc);reached.SF.add(ac);}if(m.rd==="F"){reached.F.add(hc);reached.F.add(ac);}}
+  const go={win:new Set(),ru:new Set(),third8:new Set()};
+  for(const g of GROUPS){go.win.add(bg[g][0].code);go.ru.add(bg[g][1].code);}for(const t of thirds)go.third8.add(t.code);
+  return {champion:winners[104],reached,groupOut:go};}
+
+function monteCarlo(N,seed,upset){N=N||20000;const er=effectiveRatings();const eff=er.eff;const tally={};
+  for(const k in TEAMS)tally[k]={champ:0,final:0,sf:0,qf:0,r16:0,win:0,ru:0,third:0};
+  const rng=mulberry32(seed||12345);
+  for(let n=0;n<N;n++){const r=simulateOnce(eff,rng,upset);tally[r.champion].champ++;
+    r.reached.F.forEach(c=>tally[c].final++);r.reached.SF.forEach(c=>tally[c].sf++);
+    r.reached.QF.forEach(c=>tally[c].qf++);r.reached.R16.forEach(c=>tally[c].r16++);
+    r.groupOut.win.forEach(c=>tally[c].win++);r.groupOut.ru.forEach(c=>tally[c].ru++);r.groupOut.third8.forEach(c=>tally[c].third++);}
+  const ci=(c)=>1.96*Math.sqrt((c/N)*(1-c/N)/N);
+  const out={};for(const k in TEAMS){const t=tally[k];out[k]={champ:t.champ/N,final:t.final/N,sf:t.sf/N,qf:t.qf/N,r16:t.r16/N,
+    win:t.win/N,ru:t.ru/N,third:t.third/N,adv:(t.win+t.ru+t.third)/N,
+    champCI:ci(t.champ),finalCI:ci(t.final),sfCI:ci(t.sf),advCI:ci(t.win+t.ru+t.third)};}
+  return {probs:out,eff,detail:er.detail,marketP:er.marketP,N,upset:!!upset};}
+
+// GROUP STAGE prediction: outcome = argmax(Win, Draw, Loss). A draw is predicted ONLY when the
+// draw probability is the highest of the three (never for a favoured team); no winner is forced.
+// Predict a DRAW for genuine toss-ups: no team more than 50% likely to win (hard guard, so a
+// clear favourite is never called a draw) AND the favourite's win% doesn't clear the draw% by
+// more than DRAW_MARGIN. Otherwise predict the more-likely team. No winner is forced in groups.
+const DRAW_MARGIN=0.16;  // recalibrated after MU0/Dixon-Coles raised draw probabilities (was 0.24)
+function groupPrediction(eff,h,a,upset){
+  const mp=matchProbsCode(eff,h,a,true,upset);
+  const mw=Math.max(mp.pHome,mp.pAway);
+  let oc; if(mw<0.50 && (mw-mp.pDraw)<DRAW_MARGIN)oc="D"; else oc=mp.pHome>=mp.pAway?"H":"A";
+  const sc=modalScoreCode(eff,h,a,true,oc);
+  return {score:sc,draw:oc==="D",oc,ph:mp.pHome,pd:mp.pDraw,pa:mp.pAway,la:mp.la,lb:mp.lb};
+}
+function predictedTables(upset){const er=effectiveRatings();const eff=er.eff;CMP_EFF=eff;const results=[];const predMD3={};
+  for(const f of FIXTURES){if(f[6]){results.push([f[0],f[1],f[2],f[3]]);}
+    else{const gp=groupPrediction(eff,f[0],f[1],upset);
+      results.push([f[0],f[1],gp.score[0],gp.score[1]]);
+      predMD3[f[0]+"|"+f[1]]={hg:gp.score[0],ag:gp.score[1],ph:gp.ph,pd:gp.pd,pa:gp.pa,draw:gp.draw};}}
+  return {byGroup:computeTables(results),predMD3,eff,detail:er.detail};}
+function resolveChalkMatch(eff,id,rd,hc,ac){const mp=matchProbsCode(eff,hc,ac,false,false);
+  // KNOCKOUT: a winner IS forced — 90-min modal scoreline, then ET + penalties if level.
+  const pHA=mp.pHome+mp.pDraw*shootoutP(hc,ac);const ha=pHA>=0.5;const winner=ha?hc:ac;
+  let sc=mp.ml,pens=false;
+  if(sc[0]===sc[1]) pens=true;                                       // 90-min draw -> extra time + shootout
+  else if((sc[0]>sc[1])!==ha) sc=modalScoreCode(eff,hc,ac,false,ha?"H":"A"); // keep score consistent with who advances
+  return {id,rd,home:hc,away:ac,winner,score:sc,pHomeAdv:pHA,pAdv:ha?pHA:1-pHA,
+    pHome:mp.pHome,pDraw:mp.pDraw,pAway:mp.pAway,la:mp.la,lb:mp.lb,pens};}
+function chalkBracket(upset){const pt=predictedTables(upset);const bg=pt.byGroup,eff=pt.eff;CMP_EFF=eff;
+  const thirds=bestThirds(bg);const ta=assignThirds(thirds);const nodes={};
+  for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);
+    nodes[m.id]=resolveChalkMatch(eff,m.id,"R32",hc,ac);nodes[m.id].homeSeed=m.home;nodes[m.id].awaySeed=m.away;}
+  for(const m of LATER){const hc=nodes[m.a].winner,ac=nodes[m.b].winner;
+    nodes[m.id]=resolveChalkMatch(eff,m.id,m.rd,hc,ac);nodes[m.id].feedA=m.a;nodes[m.id].feedB=m.b;}
+  return {nodes,byGroup:bg,thirds:thirds.map(t=>t.code),thirdAssign:ta,predMD3:pt.predMD3,eff,detail:pt.detail};}
+
+// Pre-tournament prior rating (NO odds, NO this-tournament form → no leakage when scoring MD1-2).
+// FIFA + squad value + WC history, plus injuries (known pre-tournament) + continental + host.
+// Pre-tournament prior NOW also uses Elo + HISTORICAL tournament form (pre-WC2026 only — not
+// leakage). tformRating(k,false) and buildAD(...,false) both drop the WC2026 rows being scored.
+const PRIOR_W={fifa:0.24, elo:0.44, value:0.16, hist:0.16};
+function priorRatings(W){ return computeRatings(false,W||PRIOR_W).eff; }
+// NOTE: a walk-forward backtest (predicting each later game from accumulated MD1-2 form) was built
+// and tested — it does NOT help. This tournament's upsets ran AGAINST form (Türkiye: poor form,
+// beat USA; Germany: strong form, lost to Ecuador), so adding in-tournament form to the prior only
+// raised RPS (0.156 -> 0.157+). Kept out of the model; the static no-leakage prior is the honest one.
+// BACKTEST NOTES — the two 25-Jun upsets the model missed are both explained by IN-GAME / very
+// late absences that no pre-match model could price (and that the no-leakage prior must NOT use):
+//   • ECU 2-1 GER  — Germany were already without ter Stegen & Gnabry and then lost Schlotterbeck
+//                    (ankle ligament) and L. Karl; a patched back line vs a strong CONMEBOL side.
+//   • TUR 3-2 USA  — Pulisic, the USA's most important player, was withdrawn at half-time injured;
+//                    the model had him available pre-match (he started), so it favoured the USA.
+// These now sit in INJURIES as in-tournament absences -> they reshape the LIVE title odds, but are
+// correctly excluded from the backtest score (using them retroactively would be leakage).
+//
+// Backtest on completed matches with the NO-LEAKAGE prior: (1) did the pre-match favourite win?
+// and (2) Ranked Probability Score — the football-forecasting gold standard (lower = better).
+function calibration(){
+  const prior=priorRatings();   // sets CUR_AD to the prior (no-WC2026) attack/defence profiles
+  let correct=0,decisive=0,draws=0,total=0,rps=0,details=[];
+  for(const f of FIXTURES){ if(!f[6])continue; total++;
+    const h=f[0],a=f[1],hg=f[2],ag=f[3];
+    const mp=matchProbsCode(prior,h,a,true,false);
+    const oW=hg>ag?1:0,oD=hg===ag?1:0;
+    rps+=0.5*((mp.pHome-oW)**2+((mp.pHome+mp.pDraw)-(oW+oD))**2);
+    if(hg===ag){draws++; continue;}
+    decisive++;
+    const fav = prior[h]>=prior[a]?h:a;
+    const actual = hg>ag?h:a;
+    const hit = fav===actual; if(hit) correct++;
+    details.push({h,a,hg,ag,fav,actual,hit});
+  }
+  return {correct,decisive,draws,total,rps:total?rps/total:0,acc:decisive?correct/decisive:0,details};
+}
+
+
+
+const FLAGS={MEX:"🇲🇽",RSA:"🇿🇦",KOR:"🇰🇷",CZE:"🇨🇿",CAN:"🇨🇦",BIH:"🇧🇦",QAT:"🇶🇦",SUI:"🇨🇭",BRA:"🇧🇷",MAR:"🇲🇦",HAI:"🇭🇹",SCO:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",USA:"🇺🇸",PAR:"🇵🇾",AUS:"🇦🇺",TUR:"🇹🇷",GER:"🇩🇪",CUW:"🇨🇼",CIV:"🇨🇮",ECU:"🇪🇨",NED:"🇳🇱",JPN:"🇯🇵",SWE:"🇸🇪",TUN:"🇹🇳",BEL:"🇧🇪",EGY:"🇪🇬",IRN:"🇮🇷",NZL:"🇳🇿",ESP:"🇪🇸",CPV:"🇨🇻",KSA:"🇸🇦",URU:"🇺🇾",FRA:"🇫🇷",SEN:"🇸🇳",IRQ:"🇮🇶",NOR:"🇳🇴",ARG:"🇦🇷",ALG:"🇩🇿",AUT:"🇦🇹",JOR:"🇯🇴",POR:"🇵🇹",COD:"🇨🇩",UZB:"🇺🇿",COL:"🇨🇴",ENG:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",CRO:"🇭🇷",GHA:"🇬🇭",PAN:"🇵🇦"};
+for(const k in TEAMS){TEAMS[k].flag=FLAGS[k];TEAMS[k].code=k;}
+function liveTables(){const results=[];for(const f of FIXTURES){if(f[6])results.push([f[0],f[1],f[2],f[3]]);}return computeTables(results);}
+function teamMatches(code){const out=[];for(const f of FIXTURES){if(f[0]!==code&&f[1]!==code)continue;
+  const home=f[0]===code;const opp=home?f[1]:f[0];const played=f[6];
+  let gf=null,ga=null,res=null;if(played){gf=home?f[2]:f[3];ga=home?f[3]:f[2];res=gf>ga?"W":gf<ga?"L":"D";}
+  out.push({opp:opp,home:home,gf:gf,ga:ga,res:res,date:f[4],md:f[5],played:played});}return out;}
+function h2hFor(h,a){const key=H2H[h+"|"+a]?h+"|"+a:(H2H[a+"|"+h]?a+"|"+h:null);if(!key)return null;
+  const r=H2H[key];const flip=key!==h+"|"+a;
+  return {w:flip?r.l:r.w,d:r.d,l:flip?r.w:r.l,note:r.note,key:key};}
+
+return {TEAMS:TEAMS,FLAGS:FLAGS,GROUPS:GROUPS,FIXTURES:FIXTURES,R32:R32,LATER:LATER,THIRD_SLOTS:THIRD_SLOTS,
+  ODDS:ODDS,VALUE:VALUE,FIFA:FIFA,ELO:ELO,HISTWC:HISTWC,INJURIES:INJURIES,CONTINENTAL:CONTINENTAL,WEIGHTS:WEIGHTS,H2H:H2H,
+  TD:TD,TOURNAMENT_WEIGHTS:TOURNAMENT_WEIGHTS,SHOOTOUT:SHOOTOUT,SHOOTOUT_DEFAULT:SHOOTOUT_DEFAULT,SOURCES:SOURCES,HOST_BUMP:HOST_BUMP,
+  devigOdds:devigOdds,effectiveRatings:effectiveRatings,xgCode:xgCode,matchProbsCode:matchProbsCode,
+  modalScoreCode:modalScoreCode,groupPrediction:groupPrediction,mulberry32:mulberry32,monteCarlo:monteCarlo,
+  predictedTables:predictedTables,chalkBracket:chalkBracket,calibration:calibration,liveTables:liveTables,
+  teamMatches:teamMatches,h2hFor:h2hFor};
+})();
+</script>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const {
+  useState,
+  useEffect,
+  useMemo,
+  useRef
+} = React;
+const T = WC.TEAMS,
+  G = WC.GROUPS;
+const CONFCOL = {
+  UEFA: "var(--uefa)",
+  CONMEBOL: "var(--conmebol)",
+  CAF: "var(--caf)",
+  AFC: "var(--afc)",
+  CONCACAF: "var(--concacaf)",
+  OFC: "var(--ofc)"
+};
+const pct = (x, dp) => {
+  if (x == null) return "–";
+  const v = 100 * x;
+  const d = dp !== undefined ? dp : v < 9.95 ? 1 : 0;
+  return v.toFixed(d) + "%";
+};
+// round three fractions (~summing to 1) to integers that sum to exactly 100 (largest-remainder)
+const round100 = (a, b, c) => {
+  const raw = [a * 100, b * 100, c * 100];
+  const fl = raw.map(Math.floor);
+  let rem = 100 - fl.reduce((s, x) => s + x, 0);
+  const ord = [0, 1, 2].sort((i, j) => raw[j] - fl[j] - (raw[i] - fl[i]));
+  for (let i = 0; i < rem; i++) fl[ord[i % 3]]++;
+  return fl;
+};
+const nm = c => T[c] ? T[c].name : c;
+const fl = c => T[c] ? T[c].flag : "";
+function useCountUp(target, dur) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    let raf, start;
+    const from = 0;
+    const step = ts => {
+      if (!start) start = ts;
+      const p = Math.min(1, (ts - start) / (dur || 900));
+      setV(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return v;
+}
+
+/* ---------- shared bits ---------- */
+function Badge({
+  kind,
+  children
+}) {
+  return /*#__PURE__*/React.createElement("span", {
+    className: "badge b-" + kind
+  }, children);
+}
+function ConfDot({
+  conf
+}) {
+  return /*#__PURE__*/React.createElement("span", {
+    className: "conf-tag",
+    style: {
+      background: CONFCOL[conf] || "var(--txt3)"
+    }
+  });
+}
+
+/* ================= OVERVIEW ================= */
+function Overview({
+  mc,
+  chalk,
+  cal,
+  showCI,
+  onTeam,
+  onMatch
+}) {
+  const ranked = useMemo(() => Object.keys(T).sort((a, b) => mc.probs[b].champ - mc.probs[a].champ), [mc]);
+  const top = ranked.slice(0, 8);
+  const maxc = mc.probs[top[0]].champ;
+  const champ = chalk.nodes[104];
+  const played = WC.FIXTURES.filter(f => f[6]).length;
+  const remain = WC.FIXTURES.length - played;
+  const accPct = Math.round(100 * cal.acc);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "view"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "hero"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card hero-main"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "eyebrow"
+  }, "FIFA World Cup 26 \xB7 Canada \xB7 Mexico \xB7 USA"), /*#__PURE__*/React.createElement("h2", {
+    className: "big"
+  }, "THE TOURNAMENT,", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("em", null, "SIMULATED ", mc.N / 1000, "K TIMES.")), /*#__PURE__*/React.createElement("p", {
+    className: "lede"
+  }, "An ", /*#__PURE__*/React.createElement("b", null, "independent"), " bivariate-Poisson Monte-Carlo engine \u2014 ", /*#__PURE__*/React.createElement("b", null, "no bookmaker odds"), " in the model. Its own view from raw data:", /*#__PURE__*/React.createElement("b", null, "World Elo"), " (36%), ", /*#__PURE__*/React.createElement("b", null, "FIFA"), " (22%), ", /*#__PURE__*/React.createElement("b", null, "squad value"), " (16%), ", /*#__PURE__*/React.createElement("b", null, "form"), " (12%), ", /*#__PURE__*/React.createElement("b", null, "WC history"), " (14%), plus a real ", /*#__PURE__*/React.createElement("b", null, "attack/defence"), " profile (xG from per-90 box scores), injuries & H2H. Missing data is flagged ", /*#__PURE__*/React.createElement("span", {
+    className: "na"
+  }, "[unavailable]"), ", never invented. Market shown only as a benchmark to disagree with."), /*#__PURE__*/React.createElement("div", {
+    className: "statline"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "stat"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, "48"), /*#__PURE__*/React.createElement("div", {
+    className: "l"
+  }, "Teams \xB7 12 Groups")), /*#__PURE__*/React.createElement("div", {
+    className: "stat"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, /*#__PURE__*/React.createElement("b", null, played)), /*#__PURE__*/React.createElement("div", {
+    className: "l"
+  }, "Real results in")), /*#__PURE__*/React.createElement("div", {
+    className: "stat"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, remain), /*#__PURE__*/React.createElement("div", {
+    className: "l"
+  }, "Matches predicted")), /*#__PURE__*/React.createElement("div", {
+    className: "stat"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "k"
+  }, fl(champ.winner), " ", champ.winner), /*#__PURE__*/React.createElement("div", {
+    className: "l"
+  }, "Model's pick")))), /*#__PURE__*/React.createElement("div", {
+    className: "card fave"
+  }, /*#__PURE__*/React.createElement("h3", null, /*#__PURE__*/React.createElement("span", {
+    className: "trophy"
+  }, "\u265B"), " Title Probability"), top.map((c, i) => /*#__PURE__*/React.createElement("div", {
+    key: c,
+    className: "frow" + (i === 0 ? " top1" : ""),
+    onClick: () => onTeam(c),
+    style: {
+      animationDelay: i * 55 + "ms"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "rk"
+  }, i + 1), /*#__PURE__*/React.createElement("span", {
+    className: "nm"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(c)), nm(c)), /*#__PURE__*/React.createElement("span", {
+    className: "barwrap"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "bar",
+    style: {
+      width: 100 * mc.probs[c].champ / maxc + "%"
+    }
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "pc"
+  }, pct(mc.probs[c].champ), showCI && /*#__PURE__*/React.createElement("span", {
+    className: "ci"
+  }, " \xB1", (100 * mc.probs[c].champCI).toFixed(1))))))), /*#__PURE__*/React.createElement("div", {
+    className: "card calib"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ring",
+    style: {
+      background: "conic-gradient(var(--acc) " + accPct + "%, var(--panel3) 0)",
+      borderRadius: "50%"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      inset: 6,
+      background: "var(--bg2)",
+      borderRadius: "50%"
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "pctval"
+  }, accPct, "%")), /*#__PURE__*/React.createElement("div", {
+    className: "ci-body"
+  }, /*#__PURE__*/React.createElement("h3", null, "Calibration \xB7 how much to trust this"), /*#__PURE__*/React.createElement("p", null, "Of the ", /*#__PURE__*/React.createElement("b", null, cal.decisive), " completed group matches with a decisive result, the model's ", /*#__PURE__*/React.createElement("b", null, "pre-match favourite"), " (FIFA + Elo + squad value + WC history \u2014 independent, no leakage from that match) won ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "var(--acc)"
+    }
+  }, cal.correct), ". ", cal.draws, " were draws. The misses are genuine upsets \u2014 and the two 25-Jun shocks were ", /*#__PURE__*/React.createElement("b", null, "injury-driven"), ": Ecuador beat a patched Germany (missing ter Stegen, Gnabry, Schlotterbeck), and T\xFCrkiye beat the USA after ", /*#__PURE__*/React.createElement("b", null, "Pulisic went off injured at half-time"), ". Those absences now reshape the live odds but are kept out of this backtest (using them would be leakage). Probabilistic quality: ", /*#__PURE__*/React.createElement("b", null, "RPS ", cal.rps != null ? cal.rps.toFixed(3) : "—"), " (lower is better; good football \u22480.19)."), /*#__PURE__*/React.createElement("div", {
+    className: "tally"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "cg"
+  }, /*#__PURE__*/React.createElement("b", null, cal.correct), "called right"), /*#__PURE__*/React.createElement("span", {
+    className: "cb"
+  }, /*#__PURE__*/React.createElement("b", null, cal.decisive - cal.correct), "called wrong"), /*#__PURE__*/React.createElement("span", {
+    className: "cd"
+  }, /*#__PURE__*/React.createElement("b", null, cal.draws), "draws")))), /*#__PURE__*/React.createElement("div", {
+    className: "ov-grid"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card method"
+  }, /*#__PURE__*/React.createElement("h3", null, "How the model works"), /*#__PURE__*/React.createElement("ul", null, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "01"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Independent rating \u2014 no odds."), " Weighted blend of raw data only: ", /*#__PURE__*/React.createElement("b", null, "World Elo 36%"), ", FIFA ", /*#__PURE__*/React.createElement("b", null, "22%"), ", squad value ", /*#__PURE__*/React.createElement("b", null, "16%"), ", WC history ", /*#__PURE__*/React.createElement("b", null, "14%"), ", WC2026 form ", /*#__PURE__*/React.createElement("b", null, "12%"), " \u2014 then injuries, continental prior & host bump. Re-tuned on 60 games to lean on Elo (the sharpest signal) and lighten squad value (which over-rated T\xFCrkiye). The model forms its own view and can disagree with the market.")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "02"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Bivariate-Poisson match model."), " Each side has a real ", /*#__PURE__*/React.createElement("b", null, "attack & defence"), " profile \u2014 built from per-90 box scores (goals + synthetic ", /*#__PURE__*/React.createElement("b", null, "xG"), " from shots-on-target) and Bayes-shrunk to the rating \u2014 so a team can be strong-attack/leaky-defence. ", /*#__PURE__*/React.createElement("b", null, "Dixon-Coles"), " low-score correction + GK save% adjustment. ", /*#__PURE__*/React.createElement("b", null, "Group games can end drawn"), "; knockout draws \u2192 extra time \u2192 shootout on ", /*#__PURE__*/React.createElement("b", null, "real penalty records"), ".")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "03"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Simulation."), " ", /*#__PURE__*/React.createElement("b", null, mc.N.toLocaleString()), " Monte-Carlo runs of the remaining bracket, with ", /*#__PURE__*/React.createElement("b", null, "95% confidence intervals"), " on every probability (toggle ", /*#__PURE__*/React.createElement("b", null, "\xB1 CI"), "). ", /*#__PURE__*/React.createElement("b", null, "Upset mode"), " raises variance to stress-test the favourites.")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "04"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Model vs Market."), " Bookmaker odds are ", /*#__PURE__*/React.createElement("b", null, "kept out of the model"), " and shown only in the Power Rankings' ", /*#__PURE__*/React.createElement("b", null, "vs Market"), " column \u2014 so you see exactly where the engine's independent read differs from the bookmakers."))), /*#__PURE__*/React.createElement("div", {
+    className: "disc"
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "var(--txt2)"
+    }
+  }, "Ground rule: no fabricated data."), " Clean fetches \u2192 ESPN (results, injuries), ", /*#__PURE__*/React.createElement("b", null, "eloratings.net"), " (World Elo, 48/48), Wikipedia (FIFA points, WC history, H2H, shootouts), Transfermarkt (squad values), per-90 tournament box scores (attack/defence xG), ESPN odds as a ", /*#__PURE__*/React.createElement("i", null, "benchmark only"), ". ", /*#__PURE__*/React.createElement("span", {
+    className: "na"
+  }, "[unavailable]"), " (hard-blocked): oddsportal, 11v11, worldfootball \u2014 H2H is marquee ties only & some shootout records default; the rest are flagged, not estimated. Model ", /*#__PURE__*/React.createElement("i", null, "parameters"), " (blend weights, Bayes shrinkage, injury impacts, continental/host/altitude priors) are labelled design choices. As of ", /*#__PURE__*/React.createElement("b", null, "26 Jun 2026"), ".")), /*#__PURE__*/React.createElement("div", {
+    className: "card method"
+  }, /*#__PURE__*/React.createElement("h3", null, "Reading the dashboard"), /*#__PURE__*/React.createElement("div", {
+    className: "legend",
+    style: {
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "it"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    kind: "real"
+  }, "FT real"), " actual played result"), /*#__PURE__*/React.createElement("div", {
+    className: "it"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    kind: "pred"
+  }, "pred"), " model prediction")), /*#__PURE__*/React.createElement("ul", null, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "\u25A6"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Group Stage"), " \u2014 live standings from real results, plus the two predicted Matchday-3 finales per group and projected qualifiers.")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "\u232C"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Knockout Bracket"), " \u2014 the full Round-of-32-to-Final tree with the model's projected winners and the odds at each tie.")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "\u25A4"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "Power Rankings"), " \u2014 all 48 teams by model strength, with stage-by-stage probabilities. Click any header to sort.")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("span", {
+    className: "ic"
+  }, "\u25CE"), /*#__PURE__*/React.createElement("span", null, "Click ", /*#__PURE__*/React.createElement("b", null, "any match or team"), ", anywhere, for the full prediction breakdown."))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "eyebrow",
+    style: {
+      marginBottom: 8
+    }
+  }, "Data sources"), /*#__PURE__*/React.createElement("div", {
+    className: "srcs"
+  }, /*#__PURE__*/React.createElement("a", {
+    href: "https://www.espn.com/soccer/story/_/id/48939282",
+    target: "_blank",
+    rel: "noopener"
+  }, "ESPN \xB7 fixtures & results"), /*#__PURE__*/React.createElement("a", {
+    href: "https://www.espn.com/espn/betting/story/_/id/48386952",
+    target: "_blank",
+    rel: "noopener"
+  }, "ESPN \xB7 title odds"), /*#__PURE__*/React.createElement("a", {
+    href: "https://www.planetfootball.com/lists-and-rankings/world-cup-2026-every-squad-ranked-market-value",
+    target: "_blank",
+    rel: "noopener"
+  }, "Transfermarkt \xB7 squad values"), /*#__PURE__*/React.createElement("a", {
+    href: "https://www.espn.com/soccer/story/_/id/48572979",
+    target: "_blank",
+    rel: "noopener"
+  }, "ESPN \xB7 injury tracker"), /*#__PURE__*/React.createElement("a", {
+    href: "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_knockout_stage",
+    target: "_blank",
+    rel: "noopener"
+  }, "Wikipedia \xB7 bracket wiring"), /*#__PURE__*/React.createElement("a", {
+    href: "https://inside.fifa.com/fifa-world-ranking/men",
+    target: "_blank",
+    rel: "noopener"
+  }, "FIFA \xB7 world ranking"))))), /*#__PURE__*/React.createElement(SourceRow, {
+    keys: ["results", "fifa", "elo", "tdata", "value", "histwc", "injuries", "h2h", "shootout", "market", "oddsXcheck", "h2hFull"]
+  }));
+}
+
+/* ================= GROUPS ================= */
+function GroupCard({
+  g,
+  live,
+  chalk,
+  mc,
+  onTeam,
+  onMatch,
+  idx
+}) {
+  const liveRows = live[g];
+  const chalkRows = chalk.byGroup[g];
+  const pos = {};
+  chalkRows.forEach((r, i) => pos[r.code] = i);
+  const thirdQual = new Set(chalk.thirds);
+  const fixtures = WC.FIXTURES.filter(f => T[f[0]].grp === g);
+  const done = fixtures.filter(f => f[6]);
+  const todo = fixtures.filter(f => !f[6]);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "card gcard view",
+    style: {
+      animationDelay: idx * 40 + "ms"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "gh"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "gl"
+  }, "GROUP ", /*#__PURE__*/React.createElement("b", null, g)), /*#__PURE__*/React.createElement("span", {
+    className: "gstat"
+  }, todo.length ? "Matchday 3 to play" : "complete")), /*#__PURE__*/React.createElement("table", {
+    className: "gtable"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
+    className: "l"
+  }, "Team"), /*#__PURE__*/React.createElement("th", null, "P"), /*#__PURE__*/React.createElement("th", null, "W"), /*#__PURE__*/React.createElement("th", null, "D"), /*#__PURE__*/React.createElement("th", null, "L"), /*#__PURE__*/React.createElement("th", null, "GD"), /*#__PURE__*/React.createElement("th", null, "Pts"), /*#__PURE__*/React.createElement("th", null, "Adv"))), /*#__PURE__*/React.createElement("tbody", null, liveRows.map(r => {
+    const p = pos[r.code];
+    const cls = p === 0 ? "q1" : p === 1 ? "q2" : p === 2 && thirdQual.has(r.code) ? "q3" : "qx";
+    const a = mc.probs[r.code].adv;
+    return /*#__PURE__*/React.createElement("tr", {
+      key: r.code,
+      className: cls
+    }, /*#__PURE__*/React.createElement("td", {
+      className: "tm",
+      onClick: () => onTeam(r.code)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "flag"
+    }, fl(r.code)), nm(r.code)), /*#__PURE__*/React.createElement("td", null, r.pld), /*#__PURE__*/React.createElement("td", null, r.w), /*#__PURE__*/React.createElement("td", null, r.d), /*#__PURE__*/React.createElement("td", null, r.l), /*#__PURE__*/React.createElement("td", null, r.gd > 0 ? "+" + r.gd : r.gd), /*#__PURE__*/React.createElement("td", {
+      className: "pts"
+    }, r.pts), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
+      className: "qbar"
+    }, /*#__PURE__*/React.createElement("i", {
+      style: {
+        width: 100 * a + "%"
+      }
+    }))));
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "gfix"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lab"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    kind: "real"
+  }, "FT"), " Results \xB7 Matchdays 1\u20132"), /*#__PURE__*/React.createElement("div", {
+    className: "fxres"
+  }, done.map((f, i) => /*#__PURE__*/React.createElement("div", {
+    className: "fx",
+    key: i,
+    onClick: () => onMatch({
+      home: f[0],
+      away: f[1],
+      ctx: "Group " + g + " · " + f[4]
+    })
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fx-t h"
+  }, /*#__PURE__*/React.createElement("span", null, nm(f[0])), /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(f[0]))), /*#__PURE__*/React.createElement("span", {
+    className: "sc"
+  }, f[2], "\u2013", f[3]), /*#__PURE__*/React.createElement("span", {
+    className: "fx-t"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(f[1])), /*#__PURE__*/React.createElement("span", null, nm(f[1])))))), /*#__PURE__*/React.createElement("div", {
+    className: "lab"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    kind: "pred"
+  }, "pred"), " Matchday 3 finale \xB7 Win / Draw / Loss"), todo.map((f, i) => {
+    const k = f[0] + "|" + f[1];
+    const pp = chalk.predMD3[k];
+    const isDraw = pp && pp.draw;
+    return /*#__PURE__*/React.createElement("div", {
+      className: "fxp",
+      key: i,
+      onClick: () => onMatch({
+        home: f[0],
+        away: f[1],
+        ctx: "Group " + g + " · " + f[4] + " · predicted"
+      })
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "fx"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "fx-t h"
+    }, /*#__PURE__*/React.createElement("span", null, nm(f[0])), /*#__PURE__*/React.createElement("span", {
+      className: "flag"
+    }, fl(f[0]))), /*#__PURE__*/React.createElement("span", {
+      className: "sc pred" + (isDraw ? " draw" : "")
+    }, pp ? pp.hg + "–" + pp.ag : "–", isDraw ? /*#__PURE__*/React.createElement("span", {
+      className: "dtag"
+    }, "DRAW") : null), /*#__PURE__*/React.createElement("span", {
+      className: "fx-t"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "flag"
+    }, fl(f[1])), /*#__PURE__*/React.createElement("span", null, nm(f[1])))), pp && (() => {
+      const wdl = round100(pp.ph, pp.pd, pp.pa);
+      return /*#__PURE__*/React.createElement("div", {
+        className: "wdlrow"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: pp.ph > pp.pd && pp.ph >= pp.pa ? "hi" : ""
+      }, /*#__PURE__*/React.createElement("b", null, wdl[0], "%"), " ", /*#__PURE__*/React.createElement("i", null, "W")), /*#__PURE__*/React.createElement("span", {
+        className: isDraw ? "hi draw" : ""
+      }, /*#__PURE__*/React.createElement("b", null, wdl[1], "%"), " ", /*#__PURE__*/React.createElement("i", null, "D")), /*#__PURE__*/React.createElement("span", {
+        className: pp.pa > pp.pd && pp.pa > pp.ph ? "hi" : ""
+      }, /*#__PURE__*/React.createElement("b", null, wdl[2], "%"), " ", /*#__PURE__*/React.createElement("i", null, "L")));
+    })());
+  })));
+}
+function Groups(props) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "view"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sect-h"
+  }, /*#__PURE__*/React.createElement("h2", null, "Group Stage"), /*#__PURE__*/React.createElement("span", {
+    className: "hint"
+  }, "Live standings \xB7 real Matchday 1\u20132 results \xB7 predicted Matchday 3 & qualifiers")), /*#__PURE__*/React.createElement("div", {
+    className: "legend",
+    style: {
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "it"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "posdot",
+    style: {
+      background: "var(--acc)"
+    }
+  }), "Proj. group winner"), /*#__PURE__*/React.createElement("div", {
+    className: "it"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "posdot",
+    style: {
+      background: "var(--acc2)"
+    }
+  }), "Proj. runner-up"), /*#__PURE__*/React.createElement("div", {
+    className: "it"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "posdot",
+    style: {
+      background: "var(--gold)"
+    }
+  }), "Proj. best-3rd (qualifies)"), /*#__PURE__*/React.createElement("div", {
+    className: "it"
+  }, "Adv = simulated chance to reach the Round of 32")), /*#__PURE__*/React.createElement("div", {
+    className: "groups"
+  }, G.map((g, i) => /*#__PURE__*/React.createElement(GroupCard, _extends({
+    key: g,
+    g: g,
+    idx: i
+  }, props)))), /*#__PURE__*/React.createElement(SourceRow, {
+    keys: ["results"]
+  }));
+}
+
+/* ================= BRACKET ================= */
+function seedLabel(seed) {
+  if (!seed) return "";
+  if (seed.t === "1") return "1" + seed.g;
+  if (seed.t === "2") return "2" + seed.g;
+  if (seed.t === "3") return "3rd";
+  return "";
+}
+function BMatch({
+  node,
+  chalk,
+  mc,
+  onMatch,
+  seeds
+}) {
+  if (!node) return null;
+  const h = node.home,
+    a = node.away,
+    w = node.winner;
+  const ph = node.pAdv != null ? node.winner === h ? node.pAdv : 1 - node.pAdv : null;
+  const pa = ph != null ? 1 - ph : null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "bm" + (node.rd === "F" ? " fin" : ""),
+    onClick: () => onMatch({
+      home: h,
+      away: a,
+      ctx: roundName(node.rd) + " · predicted",
+      node: node
+    })
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bteam" + (w === h ? " win" : "")
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "seed"
+  }, seeds ? seedLabel(node.homeSeed) : ""), /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(h)), /*#__PURE__*/React.createElement("span", {
+    className: "bc"
+  }, h), /*#__PURE__*/React.createElement("span", {
+    className: "bp"
+  }, pct(ph, 0))), /*#__PURE__*/React.createElement("div", {
+    className: "bteam" + (w === a ? " win" : "")
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "seed"
+  }, seeds ? seedLabel(node.awaySeed) : ""), /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(a)), /*#__PURE__*/React.createElement("span", {
+    className: "bc"
+  }, a), /*#__PURE__*/React.createElement("span", {
+    className: "bp"
+  }, pct(pa, 0))));
+}
+function roundName(rd) {
+  return {
+    R32: "Round of 32",
+    R16: "Round of 16",
+    QF: "Quarter-final",
+    SF: "Semi-final",
+    F: "Final"
+  }[rd] || rd;
+}
+function Bracket({
+  chalk,
+  mc,
+  onMatch
+}) {
+  const N = chalk.nodes;
+  const champ = N[104].winner;
+  const L_R32 = [74, 77, 73, 75, 83, 84, 81, 82],
+    L_R16 = [89, 90, 93, 94],
+    L_QF = [97, 98],
+    L_SF = [101];
+  const R_SF = [102],
+    R_QF = [99, 100],
+    R_R16 = [91, 92, 95, 96],
+    R_R32 = [76, 78, 79, 80, 86, 88, 85, 87];
+  const col = (ids, head, seeds, cls) => /*#__PURE__*/React.createElement("div", {
+    className: "bcol" + (cls ? " " + cls : "")
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bcol-h"
+  }, head), ids.map(id => /*#__PURE__*/React.createElement(BMatch, {
+    key: id,
+    node: N[id],
+    chalk: chalk,
+    mc: mc,
+    onMatch: onMatch,
+    seeds: seeds
+  })));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "view"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sect-h"
+  }, /*#__PURE__*/React.createElement("h2", null, "Knockout Bracket"), /*#__PURE__*/React.createElement("span", {
+    className: "hint"
+  }, "Projected path \xB7 every team's % is its chance to win that tie \xB7 click for detail")), /*#__PURE__*/React.createElement("div", {
+    className: "brk-tools"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    kind: "pred"
+  }, "all knockout ties predicted"), /*#__PURE__*/React.createElement("span", {
+    className: "pill-info"
+  }, "Round of 32 begins 28 Jun \xB7 Final 19 Jul, MetLife Stadium")), /*#__PURE__*/React.createElement("div", {
+    className: "brkscroll"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bracket"
+  }, col(L_R32, "Round of 32", true, "r32"), col(L_R16, "Round of 16", false), col(L_QF, "Quarters", false), col(L_SF, "Semis", false), /*#__PURE__*/React.createElement("div", {
+    className: "bcol",
+    style: {
+      minWidth: 178,
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bcol-h"
+  }, "Final"), /*#__PURE__*/React.createElement(BMatch, {
+    node: N[104],
+    chalk: chalk,
+    mc: mc,
+    onMatch: onMatch
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "champ-cell",
+    style: {
+      marginTop: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "champ-box"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lab"
+  }, "Projected Champion"), /*#__PURE__*/React.createElement("div", {
+    className: "cflag"
+  }, fl(champ)), /*#__PURE__*/React.createElement("div", {
+    className: "cname"
+  }, nm(champ)), /*#__PURE__*/React.createElement("div", {
+    className: "codds"
+  }, pct(mc.probs[champ].champ), " title odds")))), col(R_SF, "Semis", false), col(R_QF, "Quarters", false), col(R_R16, "Round of 16", false), col(R_R32, "Round of 32", true, "r32"))), /*#__PURE__*/React.createElement("div", {
+    className: "connote"
+  }, "Bracket shows the model's single most-likely outcome. Probabilities (e.g. title odds) come from the full ", mc.N.toLocaleString(), "-run simulation, so an upset in any single tie is always possible."), /*#__PURE__*/React.createElement(SourceRow, {
+    keys: ["fifa", "elo", "tdata", "value", "histwc", "shootout", "h2h"]
+  }));
+}
+
+/* ================= SOURCE CITATION ROW ================= */
+function SourceRow({
+  keys
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "srcrow"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "srclabel"
+  }, "Sources"), keys.map(k => {
+    const s = WC.SOURCES[k];
+    if (!s) return null;
+    return /*#__PURE__*/React.createElement("span", {
+      key: k,
+      className: "srcitem" + (s.ok ? "" : " off"),
+      title: s.partial ? "partial — some teams unavailable" : s.ok ? "clean fetch" : "blocked / unavailable"
+    }, /*#__PURE__*/React.createElement("b", null, s.label, ":"), " ", s.src, " ", s.ok ? s.partial ? "◑" : "✓" : /*#__PURE__*/React.createElement("span", {
+      className: "na"
+    }, "[unavailable]"));
+  }));
+}
+const NA = /*#__PURE__*/React.createElement("span", {
+  className: "na"
+}, "n/a");
+
+/* ================= POWER RANKINGS ================= */
+function Power({
+  mc,
+  chalk,
+  onTeam,
+  showCI
+}) {
+  const [sort, setSort] = useState("champ");
+  const [dir, setDir] = useState(-1);
+  const rows = useMemo(() => {
+    const arr = Object.keys(T).map(c => {
+      const injW = (WC.INJURIES[c] || []).reduce((s, x) => s + x.pen, 0);
+      const mp = mc.probs[c];
+      const det = mc.detail[c] || {};
+      const market = det.marketP != null ? det.marketP : null;
+      return {
+        code: c,
+        comp: chalk.eff[c],
+        elo: WC.ELO[c] != null ? WC.ELO[c] : null,
+        fifa: WC.FIFA[c],
+        value: WC.VALUE[c] != null ? WC.VALUE[c] : null,
+        lowconf: !!det.lowconf,
+        market,
+        vsmkt: market != null ? mp.champ - market : null,
+        injW,
+        ...mp
+      };
+    });
+    const key = sort;
+    arr.sort((a, b) => {
+      if (key === "name") return dir * nm(a.code).localeCompare(nm(b.code));
+      const va = a[key] == null ? -Infinity : a[key],
+        vb = b[key] == null ? -Infinity : b[key];
+      return dir * (va - vb);
+    });
+    return arr;
+  }, [sort, dir, mc, chalk]);
+  const maxc = Math.max(...rows.map(r => r.champ));
+  const head = (k, lbl, l) => /*#__PURE__*/React.createElement("th", {
+    className: (l ? "l " : "") + (sort === k ? "sorted" : ""),
+    onClick: () => {
+      if (sort === k) setDir(-dir);else {
+        setSort(k);
+        setDir(k === "name" ? 1 : -1);
+      }
+    }
+  }, lbl, sort === k ? dir < 0 ? " ▾" : " ▴" : "");
+  return /*#__PURE__*/React.createElement("div", {
+    className: "view"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sect-h"
+  }, /*#__PURE__*/React.createElement("h2", null, "Power Rankings"), /*#__PURE__*/React.createElement("span", {
+    className: "hint"
+  }, /*#__PURE__*/React.createElement("b", null, "RATING"), " = composite of ", /*#__PURE__*/React.createElement("b", null, "5 independent signals"), " (FIFA, Elo, value, form, WC history \u2014 no odds). ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "var(--acc)"
+    }
+  }, "vs Market"), " = model trophy% minus bookmaker%. ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "var(--warn)"
+    }
+  }, "\u25CC"), " = thin tournament data. Click a header to sort.")), /*#__PURE__*/React.createElement("div", {
+    className: "card ptable-wrap",
+    style: {
+      padding: "4px 6px"
+    }
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "ptable"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
+    className: "l"
+  }, "#"), head("name", "Team", true), head("comp", "RATING"), head("elo", "Elo"), head("fifa", "FIFA"), head("value", "Value €m"), head("r16", "R16"), head("sf", "SF"), head("champ", "Model"), head("vsmkt", "vs Market"))), /*#__PURE__*/React.createElement("tbody", null, rows.map((r, i) => /*#__PURE__*/React.createElement("tr", {
+    key: r.code,
+    onClick: () => onTeam(r.code)
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "rk"
+  }, i + 1), /*#__PURE__*/React.createElement("td", {
+    className: "l"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tm"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(r.code)), /*#__PURE__*/React.createElement(ConfDot, {
+    conf: T[r.code].conf
+  }), nm(r.code), /*#__PURE__*/React.createElement("span", {
+    className: "grp"
+  }, T[r.code].grp), r.injW > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "injflag",
+    title: "key injuries \u2014 see profile"
+  }, "\u271A"), r.lowconf && /*#__PURE__*/React.createElement("span", {
+    className: "injflag",
+    style: {
+      color: "var(--warn)"
+    },
+    title: "thin tournament data \u2014 attack/defence profile is low-confidence"
+  }, "\u25CC"))), /*#__PURE__*/React.createElement("td", {
+    className: "rating"
+  }, Math.round(r.comp)), /*#__PURE__*/React.createElement("td", null, r.elo != null ? r.elo : NA), /*#__PURE__*/React.createElement("td", null, r.fifa != null ? Math.round(r.fifa) : NA), /*#__PURE__*/React.createElement("td", null, r.value != null ? r.value : NA), /*#__PURE__*/React.createElement("td", null, pct(r.r16, 0)), /*#__PURE__*/React.createElement("td", null, pct(r.sf, 0)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
+    className: "champcell"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mini"
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: 100 * r.champ / maxc + "%"
+    }
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "v"
+  }, pct(r.champ), showCI && r.champ > 0.002 ? /*#__PURE__*/React.createElement("span", {
+    className: "ci"
+  }, " \xB1", (100 * r.champCI).toFixed(1)) : null))), /*#__PURE__*/React.createElement("td", {
+    title: r.market != null ? "market benchmark " + pct(r.market) : "no market line for this team"
+  }, r.vsmkt != null ? /*#__PURE__*/React.createElement("span", {
+    className: "vs " + (Math.abs(r.vsmkt) < 0.005 ? "vseq" : r.vsmkt > 0 ? "vsup" : "vsdn")
+  }, r.vsmkt > 0 ? "▲+" : r.vsmkt < 0 ? "▼−" : "=", Math.abs(r.vsmkt) >= 0.0005 ? (100 * Math.abs(r.vsmkt)).toFixed(1) : "") : NA)))))), /*#__PURE__*/React.createElement(SourceRow, {
+    keys: ["fifa", "elo", "tdata", "value", "histwc", "injuries", "results", "market"]
+  }));
+}
+
+/* ================= MATCH MODAL ================= */
+function FormLine({
+  code
+}) {
+  const ms = WC.teamMatches(code).filter(m => m.played);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "formline"
+  }, ms.map((m, i) => /*#__PURE__*/React.createElement("span", {
+    className: "fpill",
+    key: i
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "rr " + m.res
+  }, m.res), /*#__PURE__*/React.createElement("span", {
+    className: "flag",
+    style: {
+      fontSize: 13
+    }
+  }, fl(m.opp)), /*#__PURE__*/React.createElement("span", {
+    className: "mono"
+  }, m.gf, "\u2013", m.ga))), ms.length === 0 && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "var(--txt4)",
+      fontSize: 12
+    }
+  }, "no matches played"));
+}
+function MatchModal({
+  m,
+  chalk,
+  mc,
+  onClose,
+  onTeam
+}) {
+  const h = m.home,
+    a = m.away;
+  // determine real vs predicted score for the header
+  const fixt = WC.FIXTURES.find(f => f[0] === h && f[1] === a);
+  const realPlayed = fixt && fixt[6];
+  const isGroup = !m.node;
+  const mp = WC.matchProbsCode(chalk.eff, h, a, isGroup);
+  // group games: toss-up rule (draw only when no clear favourite). knockout: node forces a winner.
+  const gp = isGroup ? WC.groupPrediction(chalk.eff, h, a) : null;
+  const predScore = m.node ? m.node.score : gp.score;
+  const showScore = realPlayed ? [fixt[2], fixt[3]] : predScore;
+  const predDraw = !realPlayed && !m.node && gp.draw;
+  const h2h = WC.h2hFor(h, a);
+  const dH = mc.detail || {};
+  const rh = chalk.eff[h],
+    ra = chalk.eff[a];
+  const tot = rh + ra;
+  const pr = mc.probs;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "modal-bg",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "modal",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mhead"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "ctx"
+  }, m.ctx || "Match"), realPlayed ? /*#__PURE__*/React.createElement(Badge, {
+    kind: "real"
+  }, "FT \xB7 real result") : /*#__PURE__*/React.createElement(Badge, {
+    kind: "pred"
+  }, "model prediction"), /*#__PURE__*/React.createElement("button", {
+    className: "mclose",
+    onClick: onClose
+  }, "\xD7")), /*#__PURE__*/React.createElement("div", {
+    className: "matchup"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mteam",
+    onClick: () => onTeam(h),
+    style: {
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(h)), /*#__PURE__*/React.createElement("div", {
+    className: "nm"
+  }, nm(h)), /*#__PURE__*/React.createElement("div", {
+    className: "rt"
+  }, "RTG ", Math.round(rh), T[h].host ? " · host" : "")), /*#__PURE__*/React.createElement("div", {
+    className: "mscore"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sc" + (realPlayed ? "" : " pred") + (predDraw ? " draw" : "")
+  }, showScore[0], "\u2013", showScore[1]), /*#__PURE__*/React.createElement("div", {
+    className: "vs"
+  }, realPlayed ? "FULL TIME" : predDraw ? "PROJECTED DRAW" : "PROJECTED"), m.node && m.node.pens && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--txt3)",
+      marginTop: 4
+    }
+  }, m.node.winner, " adv. on pens")), /*#__PURE__*/React.createElement("div", {
+    className: "mteam",
+    onClick: () => onTeam(a),
+    style: {
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(a)), /*#__PURE__*/React.createElement("div", {
+    className: "nm"
+  }, nm(a)), /*#__PURE__*/React.createElement("div", {
+    className: "rt"
+  }, "RTG ", Math.round(ra), T[a].host ? " · host" : ""))), (() => {
+    const wb = round100(mp.pHome, mp.pDraw, mp.pAway);
+    return /*#__PURE__*/React.createElement("div", {
+      className: "wdl"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "w1",
+      style: {
+        width: 100 * mp.pHome + "%"
+      }
+    }, mp.pHome > 0.07 ? wb[0] + "%" : ""), /*#__PURE__*/React.createElement("div", {
+      className: "wd",
+      style: {
+        width: 100 * mp.pDraw + "%"
+      }
+    }, mp.pDraw > 0.07 ? wb[1] + "%" : ""), /*#__PURE__*/React.createElement("div", {
+      className: "w2",
+      style: {
+        width: 100 * mp.pAway + "%"
+      }
+    }, mp.pAway > 0.07 ? wb[2] + "%" : ""));
+  })(), /*#__PURE__*/React.createElement("div", {
+    className: "wdl-l"
+  }, /*#__PURE__*/React.createElement("span", null, h, " win"), /*#__PURE__*/React.createElement("span", null, "Draw"), /*#__PURE__*/React.createElement("span", null, a, " win")), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Most likely scorelines"), /*#__PURE__*/React.createElement("div", {
+    className: "scol"
+  }, mp.top.map((s, i) => /*#__PURE__*/React.createElement("div", {
+    className: "sl" + (i === 0 ? " best" : ""),
+    key: i
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ss"
+  }, s.i, "\u2013", s.j), /*#__PURE__*/React.createElement("div", {
+    className: "sp"
+  }, pct(s.p)))))), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Power comparison"), /*#__PURE__*/React.createElement("div", {
+    className: "cmp"
+  }, /*#__PURE__*/React.createElement(CmpRow, {
+    lbl: "Model rating",
+    l: Math.round(rh),
+    r: Math.round(ra),
+    la: rh / tot,
+    ra: ra / tot
+  }), WC.ELO[h] != null && WC.ELO[a] != null && /*#__PURE__*/React.createElement(CmpRow, {
+    lbl: "World Elo",
+    l: WC.ELO[h],
+    r: WC.ELO[a],
+    la: WC.ELO[h] / (WC.ELO[h] + WC.ELO[a]),
+    ra: WC.ELO[a] / (WC.ELO[h] + WC.ELO[a])
+  }), dH[h] && dH[a] && dH[h].A != null && dH[a].A != null && /*#__PURE__*/React.createElement(CmpRow, {
+    lbl: "Attack strength (\xD7avg)",
+    l: dH[h].A.toFixed(2),
+    r: dH[a].A.toFixed(2),
+    la: dH[h].A / (dH[h].A + dH[a].A),
+    ra: dH[a].A / (dH[h].A + dH[a].A)
+  }), dH[h] && dH[a] && dH[h].D != null && dH[a].D != null && /*#__PURE__*/React.createElement(CmpRow, {
+    lbl: "Defence \u2014 goals allowed \xD7avg (lower better)",
+    l: dH[h].D.toFixed(2),
+    r: dH[a].D.toFixed(2),
+    la: dH[a].D / (dH[h].D + dH[a].D),
+    ra: dH[h].D / (dH[h].D + dH[a].D)
+  }), /*#__PURE__*/React.createElement(CmpRow, {
+    lbl: "Expected goals (this tie)",
+    l: mp.la.toFixed(2),
+    r: mp.lb.toFixed(2),
+    la: mp.la / (mp.la + mp.lb),
+    ra: mp.lb / (mp.la + mp.lb)
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Head-to-head ", h2h && /*#__PURE__*/React.createElement(Badge, {
+    kind: "real"
+  }, "real record")), h2h ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      background: "var(--panel)",
+      border: "1px solid var(--line)",
+      borderRadius: 8,
+      padding: "10px 4px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mono",
+    style: {
+      fontSize: 21,
+      fontWeight: 700,
+      color: "var(--acc)"
+    }
+  }, h2h.w), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--txt3)"
+    }
+  }, nm(h), " wins")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      background: "var(--panel)",
+      border: "1px solid var(--line)",
+      borderRadius: 8,
+      padding: "10px 4px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mono",
+    style: {
+      fontSize: 21,
+      fontWeight: 700,
+      color: "var(--txt2)"
+    }
+  }, h2h.d), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--txt3)"
+    }
+  }, "Draws")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      background: "var(--panel)",
+      border: "1px solid var(--line)",
+      borderRadius: 8,
+      padding: "10px 4px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mono",
+    style: {
+      fontSize: 21,
+      fontWeight: 700,
+      color: "var(--uefa)"
+    }
+  }, h2h.l), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: "var(--txt3)"
+    }
+  }, nm(a), " wins"))), /*#__PURE__*/React.createElement("div", {
+    className: "note",
+    style: {
+      padding: "9px 0 0"
+    }
+  }, h2h.note, Math.abs(mp.h2h) >= 1 ? ` — model applies a +${Math.abs(Math.round(mp.h2h))} rating edge to ${mp.h2h > 0 ? nm(h) : nm(a)} in this tie.` : "")) : /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: "var(--txt4)"
+    }
+  }, "Not in the curated set \u2014 real H2H records were fetched for marquee / likely-deep matchups; full coverage of all 1,128 possible pairings isn't reliably available.")), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, h, " \xB7 form so far"), /*#__PURE__*/React.createElement(FormLine, {
+    code: h
+  }), /*#__PURE__*/React.createElement("h4", {
+    style: {
+      marginTop: 16
+    }
+  }, a, " \xB7 form so far"), /*#__PURE__*/React.createElement(FormLine, {
+    code: a
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Tournament outlook"), /*#__PURE__*/React.createElement("div", {
+    className: "mpath"
+  }, [h, a].map(c => /*#__PURE__*/React.createElement("div", {
+    className: "pc",
+    key: c
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pn"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(c)), nm(c)), /*#__PURE__*/React.createElement("div", {
+    className: "pr"
+  }, /*#__PURE__*/React.createElement("span", null, "Reach R16"), /*#__PURE__*/React.createElement("b", null, pct(pr[c].r16))), /*#__PURE__*/React.createElement("div", {
+    className: "pr"
+  }, /*#__PURE__*/React.createElement("span", null, "Reach semis"), /*#__PURE__*/React.createElement("b", null, pct(pr[c].sf))), /*#__PURE__*/React.createElement("div", {
+    className: "pr"
+  }, /*#__PURE__*/React.createElement("span", null, "Reach final"), /*#__PURE__*/React.createElement("b", null, pct(pr[c].final))), /*#__PURE__*/React.createElement("div", {
+    className: "pr"
+  }, /*#__PURE__*/React.createElement("span", null, "Win it all"), /*#__PURE__*/React.createElement("b", null, pct(pr[c].champ))))))), /*#__PURE__*/React.createElement("div", {
+    className: "note"
+  }, "Win/draw/loss and scorelines are exact Poisson probabilities from the two teams' blended model ratings", isGroup ? " (incl. host & Mexico-altitude context where applicable)" : " (neutral knockout venue)", ", including any head-to-head edge. ", realPlayed ? "The full-time score above is the real, played result; the probabilities show what the model expected beforehand." : "This match has not been played — the scoreline is the single most-likely result, not a real one.")));
+}
+function CmpRow({
+  lbl,
+  l,
+  r,
+  la,
+  ra
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "cmprow"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lbl"
+  }, lbl), /*#__PURE__*/React.createElement("div", {
+    className: "vL"
+  }, l), /*#__PURE__*/React.createElement("div", {
+    className: "cmpbar"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "a",
+    style: {
+      width: 100 * la + "%"
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "b",
+    style: {
+      width: 100 * ra + "%"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vR"
+  }, r));
+}
+
+/* ================= TEAM MODAL (reuse: show team summary -> opens like match? ) ================= */
+function TeamModal({
+  code,
+  mc,
+  chalk,
+  onClose,
+  onMatch
+}) {
+  const pr = mc.probs[code];
+  const d = chalk.detail[code];
+  const inj = WC.INJURIES[code] || [];
+  const odds = WC.ODDS[code];
+  const oddsStr = odds ? "+" + odds : "—";
+  const ms = WC.teamMatches(code);
+  const live = WC.liveTables()[T[code].grp];
+  const liveRow = live.find(r => r.code === code);
+  const posLive = live.findIndex(r => r.code === code) + 1;
+  const chalkRows = chalk.byGroup[T[code].grp];
+  const posProj = chalkRows.findIndex(r => r.code === code) + 1;
+  const stages = [["Win group", pr.win], ["Runner-up", pr.ru], ["Reach R32", pr.adv], ["Reach R16", pr.r16], ["Reach QF", pr.qf], ["Reach SF", pr.sf], ["Reach Final", pr.final], ["Win title", pr.champ]];
+  const mx = Math.max(...stages.map(s => s[1]));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "modal-bg",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "modal",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mhead"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "ctx"
+  }, "Team Profile \xB7 Group ", T[code].grp), /*#__PURE__*/React.createElement("button", {
+    className: "mclose",
+    onClick: onClose
+  }, "\xD7")), /*#__PURE__*/React.createElement("div", {
+    className: "matchup",
+    style: {
+      gridTemplateColumns: "auto 1fr"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mteam"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, fl(code))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: "left"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "nm",
+    style: {
+      fontSize: 26
+    }
+  }, nm(code)), /*#__PURE__*/React.createElement("div", {
+    className: "rt",
+    style: {
+      marginTop: 6
+    }
+  }, /*#__PURE__*/React.createElement(ConfDot, {
+    conf: T[code].conf
+  }), T[code].conf, " \xB7 Composite rating ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "var(--acc)"
+    }
+  }, Math.round(d.final)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      marginLeft: 8,
+      color: "var(--txt3)"
+    }
+  }, "\xB7 Market benchmark ", d.marketP != null ? oddsStr + " " + pct(d.marketP) : /*#__PURE__*/React.createElement("span", {
+    className: "na"
+  }, "[unavailable]"), " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "var(--txt4)",
+      fontSize: 11
+    }
+  }, "(not in model)"))), /*#__PURE__*/React.createElement("div", {
+    className: "rt",
+    style: {
+      marginTop: 4
+    }
+  }, "Live: ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "var(--txt)"
+    }
+  }, posLive == 1 ? "1st" : posLive == 2 ? "2nd" : posLive == 3 ? "3rd" : "4th"), " \xB7 ", liveRow.pts, " pts \xB7 Projected finish ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "var(--acc)"
+    }
+  }, posProj == 1 ? "1st" : posProj == 2 ? "2nd" : posProj == 3 ? "3rd" : "4th")))), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Run probabilities"), /*#__PURE__*/React.createElement("div", {
+    className: "cmp"
+  }, stages.map((s, i) => /*#__PURE__*/React.createElement("div", {
+    className: "cmprow",
+    key: i,
+    style: {
+      gridTemplateColumns: "110px 1fr 48px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vL",
+    style: {
+      textAlign: "left",
+      fontFamily: "'Saira'",
+      color: "var(--txt2)",
+      fontSize: 12
+    }
+  }, s[0]), /*#__PURE__*/React.createElement("div", {
+    className: "cmpbar"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "a",
+    style: {
+      width: 100 * s[1] / (mx || 1) + "%"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vR",
+    style: {
+      color: "var(--acc)",
+      fontWeight: 700
+    }
+  }, pct(s[1])))))), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Rating build-up ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 400,
+      letterSpacing: 0,
+      textTransform: "none",
+      color: "var(--txt4)"
+    }
+  }, "\xB7 every input traceable")), /*#__PURE__*/React.createElement("div", {
+    className: "buildup"
+  }, [["FIFA ranking", "30%", "fifa", "wikipedia"], ["Squad value €" + (WC.VALUE[code] != null ? WC.VALUE[code] + "m" : "?"), "28%", "value", "transfermarkt"], ["WC2026 form", "24%", "form", "espn.com"], ["WC history", "18%", "hist", "wikipedia"]].map((row, i) => {
+    const used = d.used[row[2]];
+    const val = d.sig[row[2]];
+    return /*#__PURE__*/React.createElement(React.Fragment, {
+      key: i
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "bl"
+    }, row[0], " ", /*#__PURE__*/React.createElement("span", {
+      className: "bsrc"
+    }, row[3])), /*#__PURE__*/React.createElement("span", {
+      className: "bw" + (used ? "" : " struck")
+    }, row[1]), /*#__PURE__*/React.createElement("span", {
+      className: "bv"
+    }, used ? Math.round(val) : /*#__PURE__*/React.createElement("span", {
+      className: "na"
+    }, "[unavailable]")));
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "bsep"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "bl",
+    style: {
+      color: "var(--txt)"
+    }
+  }, "Composite (weighted)"), /*#__PURE__*/React.createElement("span", {
+    className: "bw"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "bv",
+    style: {
+      color: "var(--txt)"
+    }
+  }, Math.round(d.composite)), /*#__PURE__*/React.createElement("span", {
+    className: "bl"
+  }, "Injuries"), /*#__PURE__*/React.createElement("span", {
+    className: "bw"
+  }, "\u22124%"), /*#__PURE__*/React.createElement("span", {
+    className: "bv",
+    style: {
+      color: d.inj < 0 ? "var(--bad)" : "var(--txt3)"
+    }
+  }, d.inj === 0 ? "0" : Math.round(d.inj)), /*#__PURE__*/React.createElement("span", {
+    className: "bl"
+  }, "Continental prior"), /*#__PURE__*/React.createElement("span", {
+    className: "bw"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "bv",
+    style: {
+      color: d.cont > 0 ? "var(--good)" : d.cont < 0 ? "var(--bad)" : "var(--txt3)"
+    }
+  }, d.cont >= 0 ? "+" : "", d.cont), d.host > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    className: "bl"
+  }, "Host bump"), /*#__PURE__*/React.createElement("span", {
+    className: "bw"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "bv",
+    style: {
+      color: "var(--good)"
+    }
+  }, "+", d.host)), /*#__PURE__*/React.createElement("span", {
+    className: "bsep"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "bl",
+    style: {
+      color: "var(--txt)",
+      fontWeight: 700
+    }
+  }, "Composite rating"), /*#__PURE__*/React.createElement("span", {
+    className: "bw"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "bv",
+    style: {
+      color: "var(--acc)",
+      fontWeight: 700
+    }
+  }, Math.round(d.final))), /*#__PURE__*/React.createElement("div", {
+    className: "note",
+    style: {
+      padding: "9px 0 0"
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "No bookmaker odds."), " Independent blend (FIFA 30% \xB7 value 28% \xB7 form 24% \xB7 WC history 18%); weights ", /*#__PURE__*/React.createElement("b", null, "renormalise"), " over available signals, so an ", /*#__PURE__*/React.createElement("span", {
+    className: "na"
+  }, "[unavailable]"), " input is dropped, never guessed. Injuries, continental prior & host bump applied on top. Market shown only as an external benchmark.")), inj.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Injuries / absences ", /*#__PURE__*/React.createElement(Badge, {
+    kind: "real"
+  }, "real")), /*#__PURE__*/React.createElement("div", {
+    className: "formline"
+  }, inj.map((x, i) => {
+    const st = {
+      out: ["OUT", "var(--bad)"],
+      doubt: ["DOUBT", "var(--warn)"],
+      susp: ["BAN", "var(--gold)"]
+    }[x.st] || ["OUT", "var(--bad)"];
+    return /*#__PURE__*/React.createElement("span", {
+      className: "fpill",
+      key: i,
+      style: {
+        borderColor: "rgba(255,80,99,.3)"
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: st[1],
+        fontWeight: 700,
+        fontSize: 9,
+        letterSpacing: ".05em"
+      }
+    }, st[0]), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "var(--txt)"
+      }
+    }, x.n), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "var(--txt3)"
+      }
+    }, x.p, " \xB7 ", x.note));
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "msec"
+  }, /*#__PURE__*/React.createElement("h4", null, "Fixtures"), /*#__PURE__*/React.createElement("div", {
+    className: "fxres"
+  }, ms.map((mm, i) => /*#__PURE__*/React.createElement("div", {
+    className: "fx",
+    key: i,
+    onClick: () => onMatch(mm.home ? {
+      home: code,
+      away: mm.opp,
+      ctx: "Group " + T[code].grp + " · " + mm.date + (mm.played ? "" : " · predicted")
+    } : {
+      home: mm.opp,
+      away: code,
+      ctx: "Group " + T[code].grp + " · " + mm.date + (mm.played ? "" : " · predicted")
+    })
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "fx-t h"
+  }, /*#__PURE__*/React.createElement("span", null, mm.home ? nm(code) : nm(mm.opp)), /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, mm.home ? fl(code) : fl(mm.opp))), mm.played ? /*#__PURE__*/React.createElement("span", {
+    className: "sc"
+  }, mm.home ? mm.gf : mm.ga, "\u2013", mm.home ? mm.ga : mm.gf) : /*#__PURE__*/React.createElement("span", {
+    className: "sc pred"
+  }, "vs"), /*#__PURE__*/React.createElement("span", {
+    className: "fx-t"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "flag"
+  }, mm.home ? fl(mm.opp) : fl(code)), /*#__PURE__*/React.createElement("span", null, mm.home ? nm(mm.opp) : nm(code))), /*#__PURE__*/React.createElement("span", {
+    className: "wp"
+  }, mm.played ? /*#__PURE__*/React.createElement(Badge, {
+    kind: "real"
+  }, "FT") : /*#__PURE__*/React.createElement(Badge, {
+    kind: "pred"
+  }, "P")))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "0 22px 18px"
+    }
+  }, /*#__PURE__*/React.createElement(SourceRow, {
+    keys: ["fifa", "elo", "tdata", "value", "histwc", "injuries", "results", "market"]
+  }))));
+}
+
+/* ================= APP ================= */
+const TABS = [["overview", "Overview"], ["groups", "Groups"], ["bracket", "Bracket"], ["power", "Power Rankings"]];
+function App() {
+  const [tab, setTab] = useState("overview");
+  const [mc, setMc] = useState(null);
+  const [chalk, setChalk] = useState(null);
+  const [match, setMatch] = useState(null);
+  const [team, setTeam] = useState(null);
+  const RUNS = 20000;
+  const [busy, setBusy] = useState(true);
+  const [upset, setUpset] = useState(false);
+  const [showCI, setShowCI] = useState(false);
+  const cal = useMemo(() => WC.calibration(), []);
+  const compute = upsetFlag => {
+    setBusy(true);
+    setTimeout(() => {
+      const seed = Math.random() * 1e9 | 0;
+      const c = WC.chalkBracket(upsetFlag);
+      const m = WC.monteCarlo(RUNS, seed, upsetFlag);
+      setChalk(c);
+      setMc(m);
+      setBusy(false);
+    }, 40);
+  };
+  useEffect(() => {
+    compute(false);
+  }, []);
+  const toggleUpset = () => {
+    const u = !upset;
+    setUpset(u);
+    compute(u);
+  };
+  useEffect(() => {
+    const k = e => {
+      if (e.key === "Escape") {
+        setMatch(null);
+        setTeam(null);
+      }
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+  const onMatch = m => {
+    setTeam(null);
+    setMatch(m);
+  };
+  const onTeam = c => {
+    setMatch(null);
+    setTeam(c);
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("header", {
+    className: "top"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "wrap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "brand"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mark"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "var(--acc)",
+    strokeWidth: "1.6"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "12",
+    cy: "12",
+    r: "9"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M12 3v18M3 12h18",
+    opacity: ".5"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M12 7l2.6 1.9-1 3.1h-3.2l-1-3.1z",
+    fill: "var(--acc)",
+    stroke: "none"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "tt"
+  }, /*#__PURE__*/React.createElement("h1", null, "WC26 ", /*#__PURE__*/React.createElement("b", null, "ORACLE")), /*#__PURE__*/React.createElement("div", {
+    className: "sub"
+  }, "full-tournament prediction model \xB7 group stage complete (27 Jun 2026)"))), /*#__PURE__*/React.createElement("div", {
+    className: "livepill"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "dot"
+  }), " Group stage live")), /*#__PURE__*/React.createElement("nav", {
+    className: "tabs"
+  }, TABS.map(t => /*#__PURE__*/React.createElement("button", {
+    key: t[0],
+    className: "tab" + (tab === t[0] ? " on" : ""),
+    onClick: () => setTab(t[0])
+  }, t[1])), !busy && /*#__PURE__*/React.createElement("div", {
+    className: "controls",
+    style: {
+      marginLeft: "auto"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "toggle up" + (upset ? " on" : ""),
+    onClick: toggleUpset,
+    title: "Increases variance \u2014 flattens the favourites, more upsets"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "sw"
+  }), "Upset"), /*#__PURE__*/React.createElement("span", {
+    className: "toggle" + (showCI ? " on" : ""),
+    onClick: () => setShowCI(s => !s),
+    title: "Show 95% Monte-Carlo confidence intervals"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "sw"
+  }), "\xB1 CI"), /*#__PURE__*/React.createElement("button", {
+    className: "tab",
+    onClick: () => compute(upset),
+    title: "Re-run 20,000 simulations with a new random seed"
+  }, "\u27F3 Re-sim 20k"))))), /*#__PURE__*/React.createElement("main", null, /*#__PURE__*/React.createElement("div", {
+    className: "wrap"
+  }, busy || !mc ? /*#__PURE__*/React.createElement("div", {
+    className: "loading"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "spin"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "lt"
+  }, "Running 20k ", upset ? "upset-mode " : "", "tournament simulations"), /*#__PURE__*/React.createElement("div", {
+    className: "ls"
+  }, "building composite ratings \xB7 simulating groups \xB7 advancing bracket"))) : /*#__PURE__*/React.createElement(React.Fragment, null, upset && /*#__PURE__*/React.createElement("div", {
+    className: "upbar"
+  }, "\u26A0 Upset mode ON \u2014 variance increased, favourites flattened. These are not the base-case odds."), tab === "overview" && /*#__PURE__*/React.createElement(Overview, {
+    mc: mc,
+    chalk: chalk,
+    cal: cal,
+    showCI: showCI,
+    onTeam: onTeam,
+    onMatch: onMatch
+  }), tab === "groups" && /*#__PURE__*/React.createElement(Groups, {
+    live: WC.liveTables(),
+    chalk: chalk,
+    mc: mc,
+    onTeam: onTeam,
+    onMatch: onMatch
+  }), tab === "bracket" && /*#__PURE__*/React.createElement(Bracket, {
+    chalk: chalk,
+    mc: mc,
+    showCI: showCI,
+    onMatch: onMatch
+  }), tab === "power" && /*#__PURE__*/React.createElement(Power, {
+    mc: mc,
+    chalk: chalk,
+    showCI: showCI,
+    onTeam: onTeam
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "foot"
+  }, "WC26 ORACLE \xB7 power-rating Monte-Carlo model \xB7 all 72 group games real (through 27 Jun 2026), knockouts simulated \xB7 not affiliated with FIFA"))), match && /*#__PURE__*/React.createElement(MatchModal, {
+    m: match,
+    chalk: chalk,
+    mc: mc,
+    onClose: () => setMatch(null),
+    onTeam: onTeam
+  }), team && /*#__PURE__*/React.createElement(TeamModal, {
+    code: team,
+    chalk: chalk,
+    mc: mc,
+    onClose: () => setTeam(null),
+    onMatch: onMatch
+  }));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.createElement(App, null));
+</script>
+</body>
+</html>
