@@ -267,6 +267,22 @@ export const KNOCKOUTS = [
   ["BRA","NOR",1,2,"NOR","R16",5], ["MEX","ENG",2,3,"ENG","R16",5],
   ["ARG","EGY",3,2,"ARG","R16",5], ["SUI","COL",0,0,"SUI","R16",5], // SUI-COL: SUI won on pens
 ];
+// --- Completed-knockout LOCK-IN. A played tie's recorded advancer is AUTHORITATIVE: the bracket
+// and the Monte-Carlo both use the real winner for any tie that has been played, and probability
+// is applied ONLY to rounds not yet played. Indexed by round for O(1) lookup:
+//   byTeam  — R32 is matched on the (deterministic) HOME seed's team, because assignThirds can put
+//             the 3rd-place OPPONENT in the wrong slot; trusting the home seed sidesteps that.
+//   byPair  — later rounds are matched on the unordered pair of the two real feeder winners.
+const KO_BY_ROUND = (function(){ const byPair={},byTeam={};
+  for(const g of KNOCKOUTS){ const rec={home:g[0],away:g[1],hg:g[2],ag:g[3],adv:g[4],rd:g[5],pens:g[2]===g[3]};
+    (byPair[g[5]]||(byPair[g[5]]={}))[[g[0],g[1]].slice().sort().join("|")]=rec;
+    (byTeam[g[5]]||(byTeam[g[5]]={}))[g[0]]=rec; byTeam[g[5]][g[1]]=rec; }
+  return {byPair,byTeam}; })();
+// Real tie occupying a knockout node, or null if that node hasn't been played yet.
+function realTie(rd,hc,ac){
+  if(rd==="R32"){ const bt=KO_BY_ROUND.byTeam.R32; return (bt&&bt[hc])||null; }   // match by home seed
+  const bp=KO_BY_ROUND.byPair[rd]; return (bp&&bp[[hc,ac].slice().sort().join("|")])||null;
+}
 export const R32 = [
   {id:73,home:{t:"2",g:"A"},away:{t:"2",g:"B"}},{id:74,home:{t:"1",g:"E"},away:{t:"3",set:"ABCDF"}},
   {id:75,home:{t:"1",g:"F"},away:{t:"2",g:"C"}},{id:76,home:{t:"1",g:"C"},away:{t:"2",g:"F"}},
@@ -519,8 +535,10 @@ export function simulateOnce(eff,rng,upset){CMP_EFF=eff;const results=[];
     else{const r=xgCode(eff,f[0],f[1],true,upset);results.push([f[0],f[1],samplePoisson(r[0],rng),samplePoisson(r[1],rng)]);}}
   const bg=computeTables(results);const thirds=bestThirds(bg);const ta=assignThirds(thirds);
   const winners={};const reached={R16:new Set(),QF:new Set(),SF:new Set(),F:new Set()};
-  for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);winners[m.id]=knockoutWinner(eff,hc,ac,rng,upset);}
-  for(const m of LATER){const hc=winners[m.a],ac=winners[m.b];const w=knockoutWinner(eff,hc,ac,rng,upset);winners[m.id]=w;
+  for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);
+    const rt=realTie("R32",hc,ac);winners[m.id]=rt?rt.adv:knockoutWinner(eff,hc,ac,rng,upset);}   // played -> real advancer; else simulate
+  for(const m of LATER){const hc=winners[m.a],ac=winners[m.b];
+    const rt=realTie(m.rd,hc,ac);const w=rt?rt.adv:knockoutWinner(eff,hc,ac,rng,upset);winners[m.id]=w;   // real winner locked in for played rounds
     if(m.rd==="R16"){reached.R16.add(hc);reached.R16.add(ac);}if(m.rd==="QF"){reached.QF.add(hc);reached.QF.add(ac);}
     if(m.rd==="SF"){reached.SF.add(hc);reached.SF.add(ac);}if(m.rd==="F"){reached.F.add(hc);reached.F.add(ac);}}
   const go={win:new Set(),ru:new Set(),third8:new Set()};
@@ -567,12 +585,24 @@ function resolveChalkMatch(eff,id,rd,hc,ac){const mp=matchProbsCode(eff,hc,ac,fa
   else if((sc[0]>sc[1])!==ha) sc=modalScoreCode(eff,hc,ac,false,ha?"H":"A"); // keep score consistent with who advances
   return {id,rd,home:hc,away:ac,winner,score:sc,pHomeAdv:pHA,pAdv:ha?pHA:1-pHA,
     pHome:mp.pHome,pDraw:mp.pDraw,pAway:mp.pAway,la:mp.la,lb:mp.lb,pens};}
+// Build a bracket node from a REAL completed tie: recorded teams / score / advancer are LOCKED IN.
+// Model probabilities are still computed (what it expected pre-match, for the UI) but never override
+// the result. played:true lets the UI badge it FT instead of pred; pens reflects the real shootout.
+function realChalkNode(eff,id,rd,rt){const mp=matchProbsCode(eff,rt.home,rt.away,false,false);
+  const pHA=mp.pHome+mp.pDraw*shootoutP(rt.home,rt.away);
+  return {id,rd,home:rt.home,away:rt.away,winner:rt.adv,score:[rt.hg,rt.ag],played:true,pens:rt.pens,
+    pHomeAdv:pHA,pAdv:rt.adv===rt.home?pHA:1-pHA,
+    pHome:mp.pHome,pDraw:mp.pDraw,pAway:mp.pAway,la:mp.la,lb:mp.lb};}
 export function chalkBracket(upset){const pt=predictedTables(upset);const bg=pt.byGroup,eff=pt.eff;CMP_EFF=eff;
   const thirds=bestThirds(bg);const ta=assignThirds(thirds);const nodes={};
   for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);
-    nodes[m.id]=resolveChalkMatch(eff,m.id,"R32",hc,ac);nodes[m.id].homeSeed=m.home;nodes[m.id].awaySeed=m.away;}
-  for(const m of LATER){const hc=nodes[m.a].winner,ac=nodes[m.b].winner;
-    nodes[m.id]=resolveChalkMatch(eff,m.id,m.rd,hc,ac);nodes[m.id].feedA=m.a;nodes[m.id].feedB=m.b;}
+    const rt=realTie("R32",hc,ac);   // played R32 tie -> lock in the real teams+winner (also fixes a mis-seeded 3rd)
+    nodes[m.id]=rt?realChalkNode(eff,m.id,"R32",rt):resolveChalkMatch(eff,m.id,"R32",hc,ac);
+    nodes[m.id].homeSeed=m.home;nodes[m.id].awaySeed=m.away;}
+  for(const m of LATER){const hc=nodes[m.a].winner,ac=nodes[m.b].winner;   // feeders carry real winners forward
+    const rt=realTie(m.rd,hc,ac);    // played later-round tie -> lock in; else forecast the (now-correct) matchup
+    nodes[m.id]=rt?realChalkNode(eff,m.id,m.rd,rt):resolveChalkMatch(eff,m.id,m.rd,hc,ac);
+    nodes[m.id].feedA=m.a;nodes[m.id].feedB=m.b;}
   return {nodes,byGroup:bg,thirds:thirds.map(t=>t.code),thirdAssign:ta,predMD3:pt.predMD3,eff,detail:pt.detail};}
 
 // Pre-tournament prior rating (NO odds, NO this-tournament form → no leakage when scoring MD1-2).

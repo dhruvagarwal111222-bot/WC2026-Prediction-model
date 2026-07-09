@@ -643,6 +643,22 @@ const KNOCKOUTS = [
   ["BRA","NOR",1,2,"NOR","R16",5], ["MEX","ENG",2,3,"ENG","R16",5],
   ["ARG","EGY",3,2,"ARG","R16",5], ["SUI","COL",0,0,"SUI","R16",5], // SUI-COL: SUI won on pens
 ];
+// --- Completed-knockout LOCK-IN. A played tie's recorded advancer is AUTHORITATIVE: the bracket
+// and the Monte-Carlo both use the real winner for any tie that has been played, and probability
+// is applied ONLY to rounds not yet played. Indexed by round for O(1) lookup:
+//   byTeam  — R32 is matched on the (deterministic) HOME seed's team, because assignThirds can put
+//             the 3rd-place OPPONENT in the wrong slot; trusting the home seed sidesteps that.
+//   byPair  — later rounds are matched on the unordered pair of the two real feeder winners.
+const KO_BY_ROUND = (function(){ const byPair={},byTeam={};
+  for(const g of KNOCKOUTS){ const rec={home:g[0],away:g[1],hg:g[2],ag:g[3],adv:g[4],rd:g[5],pens:g[2]===g[3]};
+    (byPair[g[5]]||(byPair[g[5]]={}))[[g[0],g[1]].slice().sort().join("|")]=rec;
+    (byTeam[g[5]]||(byTeam[g[5]]={}))[g[0]]=rec; byTeam[g[5]][g[1]]=rec; }
+  return {byPair,byTeam}; })();
+// Real tie occupying a knockout node, or null if that node hasn't been played yet.
+function realTie(rd,hc,ac){
+  if(rd==="R32"){ const bt=KO_BY_ROUND.byTeam.R32; return (bt&&bt[hc])||null; }   // match by home seed
+  const bp=KO_BY_ROUND.byPair[rd]; return (bp&&bp[[hc,ac].slice().sort().join("|")])||null;
+}
 const R32 = [
   {id:73,home:{t:"2",g:"A"},away:{t:"2",g:"B"}},{id:74,home:{t:"1",g:"E"},away:{t:"3",set:"ABCDF"}},
   {id:75,home:{t:"1",g:"F"},away:{t:"2",g:"C"}},{id:76,home:{t:"1",g:"C"},away:{t:"2",g:"F"}},
@@ -895,8 +911,10 @@ function simulateOnce(eff,rng,upset){CMP_EFF=eff;const results=[];
     else{const r=xgCode(eff,f[0],f[1],true,upset);results.push([f[0],f[1],samplePoisson(r[0],rng),samplePoisson(r[1],rng)]);}}
   const bg=computeTables(results);const thirds=bestThirds(bg);const ta=assignThirds(thirds);
   const winners={};const reached={R16:new Set(),QF:new Set(),SF:new Set(),F:new Set()};
-  for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);winners[m.id]=knockoutWinner(eff,hc,ac,rng,upset);}
-  for(const m of LATER){const hc=winners[m.a],ac=winners[m.b];const w=knockoutWinner(eff,hc,ac,rng,upset);winners[m.id]=w;
+  for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);
+    const rt=realTie("R32",hc,ac);winners[m.id]=rt?rt.adv:knockoutWinner(eff,hc,ac,rng,upset);}   // played -> real advancer; else simulate
+  for(const m of LATER){const hc=winners[m.a],ac=winners[m.b];
+    const rt=realTie(m.rd,hc,ac);const w=rt?rt.adv:knockoutWinner(eff,hc,ac,rng,upset);winners[m.id]=w;   // real winner locked in for played rounds
     if(m.rd==="R16"){reached.R16.add(hc);reached.R16.add(ac);}if(m.rd==="QF"){reached.QF.add(hc);reached.QF.add(ac);}
     if(m.rd==="SF"){reached.SF.add(hc);reached.SF.add(ac);}if(m.rd==="F"){reached.F.add(hc);reached.F.add(ac);}}
   const go={win:new Set(),ru:new Set(),third8:new Set()};
@@ -943,12 +961,24 @@ function resolveChalkMatch(eff,id,rd,hc,ac){const mp=matchProbsCode(eff,hc,ac,fa
   else if((sc[0]>sc[1])!==ha) sc=modalScoreCode(eff,hc,ac,false,ha?"H":"A"); // keep score consistent with who advances
   return {id,rd,home:hc,away:ac,winner,score:sc,pHomeAdv:pHA,pAdv:ha?pHA:1-pHA,
     pHome:mp.pHome,pDraw:mp.pDraw,pAway:mp.pAway,la:mp.la,lb:mp.lb,pens};}
+// Build a bracket node from a REAL completed tie: recorded teams / score / advancer are LOCKED IN.
+// Model probabilities are still computed (what it expected pre-match, for the UI) but never override
+// the result. played:true lets the UI badge it FT instead of pred; pens reflects the real shootout.
+function realChalkNode(eff,id,rd,rt){const mp=matchProbsCode(eff,rt.home,rt.away,false,false);
+  const pHA=mp.pHome+mp.pDraw*shootoutP(rt.home,rt.away);
+  return {id,rd,home:rt.home,away:rt.away,winner:rt.adv,score:[rt.hg,rt.ag],played:true,pens:rt.pens,
+    pHomeAdv:pHA,pAdv:rt.adv===rt.home?pHA:1-pHA,
+    pHome:mp.pHome,pDraw:mp.pDraw,pAway:mp.pAway,la:mp.la,lb:mp.lb};}
 function chalkBracket(upset){const pt=predictedTables(upset);const bg=pt.byGroup,eff=pt.eff;CMP_EFF=eff;
   const thirds=bestThirds(bg);const ta=assignThirds(thirds);const nodes={};
   for(const m of R32){const hc=resolveSlot(m.home,bg,ta,m.id),ac=resolveSlot(m.away,bg,ta,m.id);
-    nodes[m.id]=resolveChalkMatch(eff,m.id,"R32",hc,ac);nodes[m.id].homeSeed=m.home;nodes[m.id].awaySeed=m.away;}
-  for(const m of LATER){const hc=nodes[m.a].winner,ac=nodes[m.b].winner;
-    nodes[m.id]=resolveChalkMatch(eff,m.id,m.rd,hc,ac);nodes[m.id].feedA=m.a;nodes[m.id].feedB=m.b;}
+    const rt=realTie("R32",hc,ac);   // played R32 tie -> lock in the real teams+winner (also fixes a mis-seeded 3rd)
+    nodes[m.id]=rt?realChalkNode(eff,m.id,"R32",rt):resolveChalkMatch(eff,m.id,"R32",hc,ac);
+    nodes[m.id].homeSeed=m.home;nodes[m.id].awaySeed=m.away;}
+  for(const m of LATER){const hc=nodes[m.a].winner,ac=nodes[m.b].winner;   // feeders carry real winners forward
+    const rt=realTie(m.rd,hc,ac);    // played later-round tie -> lock in; else forecast the (now-correct) matchup
+    nodes[m.id]=rt?realChalkNode(eff,m.id,m.rd,rt):resolveChalkMatch(eff,m.id,m.rd,hc,ac);
+    nodes[m.id].feedA=m.a;nodes[m.id].feedB=m.b;}
   return {nodes,byGroup:bg,thirds:thirds.map(t=>t.code),thirdAssign:ta,predMD3:pt.predMD3,eff,detail:pt.detail};}
 
 // Pre-tournament prior rating (NO odds, NO this-tournament form → no leakage when scoring MD1-2).
@@ -1489,14 +1519,17 @@ function BMatch({
   const h = node.home,
     a = node.away,
     w = node.winner;
+  const played = !!node.played; // real, completed tie -> show the score, not a projection
   const ph = node.pAdv != null ? node.winner === h ? node.pAdv : 1 - node.pAdv : null;
   const pa = ph != null ? 1 - ph : null;
+  const numH = played ? node.score[0] : pct(ph, 0),
+    numA = played ? node.score[1] : pct(pa, 0);
   return /*#__PURE__*/React.createElement("div", {
-    className: "bm" + (node.rd === "F" ? " fin" : ""),
+    className: "bm" + (node.rd === "F" ? " fin" : "") + (played ? " played" : ""),
     onClick: () => onMatch({
       home: h,
       away: a,
-      ctx: roundName(node.rd) + " · predicted",
+      ctx: roundName(node.rd) + (played ? " · result" : " · predicted"),
       node: node
     })
   }, /*#__PURE__*/React.createElement("div", {
@@ -1508,8 +1541,8 @@ function BMatch({
   }, fl(h)), /*#__PURE__*/React.createElement("span", {
     className: "bc"
   }, h), /*#__PURE__*/React.createElement("span", {
-    className: "bp"
-  }, pct(ph, 0))), /*#__PURE__*/React.createElement("div", {
+    className: "bp" + (played ? " ft" : "")
+  }, numH, played && node.pens && w === h ? "*" : "")), /*#__PURE__*/React.createElement("div", {
     className: "bteam" + (w === a ? " win" : "")
   }, /*#__PURE__*/React.createElement("span", {
     className: "seed"
@@ -1518,8 +1551,8 @@ function BMatch({
   }, fl(a)), /*#__PURE__*/React.createElement("span", {
     className: "bc"
   }, a), /*#__PURE__*/React.createElement("span", {
-    className: "bp"
-  }, pct(pa, 0))));
+    className: "bp" + (played ? " ft" : "")
+  }, numA, played && node.pens && w === a ? "*" : "")));
 }
 function roundName(rd) {
   return {
@@ -1537,6 +1570,9 @@ function Bracket({
 }) {
   const N = chalk.nodes;
   const champ = N[104].winner;
+  const nodeIds = Object.keys(N);
+  const playedN = nodeIds.filter(id => N[id] && N[id].played).length,
+    totalN = nodeIds.length;
   const L_R32 = [74, 77, 73, 75, 83, 84, 81, 82],
     L_R16 = [89, 90, 93, 94],
     L_QF = [97, 98],
@@ -1565,11 +1601,13 @@ function Bracket({
     className: "hint"
   }, "Projected path \xB7 every team's % is its chance to win that tie \xB7 click for detail")), /*#__PURE__*/React.createElement("div", {
     className: "brk-tools"
-  }, /*#__PURE__*/React.createElement(Badge, {
+  }, playedN > 0 ? /*#__PURE__*/React.createElement(Badge, {
+    kind: "real"
+  }, playedN, " real \xB7 ", totalN - playedN, " projected") : /*#__PURE__*/React.createElement(Badge, {
     kind: "pred"
   }, "all knockout ties predicted"), /*#__PURE__*/React.createElement("span", {
     className: "pill-info"
-  }, "Round of 32 begins 28 Jun \xB7 Final 19 Jul, MetLife Stadium")), /*#__PURE__*/React.createElement("div", {
+  }, "R32 & R16 played \xB7 QF\u2192Final projected \xB7 Final 19 Jul, MetLife Stadium")), /*#__PURE__*/React.createElement("div", {
     className: "brkscroll"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bracket"
@@ -1788,6 +1826,8 @@ function MatchModal({
   const fixt = WC.FIXTURES.find(f => f[0] === h && f[1] === a);
   const realPlayed = fixt && fixt[6];
   const isGroup = !m.node;
+  const koPlayed = !!(m.node && m.node.played); // a completed knockout tie is a real result too
+  const realResult = realPlayed || koPlayed;
   const mp = WC.matchProbsCode(chalk.eff, h, a, isGroup);
   // group games: toss-up rule (draw only when no clear favourite). knockout: node forces a winner.
   const gp = isGroup ? WC.groupPrediction(chalk.eff, h, a) : null;
@@ -1810,7 +1850,7 @@ function MatchModal({
     className: "mhead"
   }, /*#__PURE__*/React.createElement("span", {
     className: "ctx"
-  }, m.ctx || "Match"), realPlayed ? /*#__PURE__*/React.createElement(Badge, {
+  }, m.ctx || "Match"), realResult ? /*#__PURE__*/React.createElement(Badge, {
     kind: "real"
   }, "FT \xB7 real result") : /*#__PURE__*/React.createElement(Badge, {
     kind: "pred"
@@ -1834,10 +1874,10 @@ function MatchModal({
   }, "RTG ", Math.round(rh), T[h].host ? " · host" : "")), /*#__PURE__*/React.createElement("div", {
     className: "mscore"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "sc" + (realPlayed ? "" : " pred") + (predDraw ? " draw" : "")
+    className: "sc" + (realResult ? "" : " pred") + (predDraw ? " draw" : "")
   }, showScore[0], "\u2013", showScore[1]), /*#__PURE__*/React.createElement("div", {
     className: "vs"
-  }, realPlayed ? "FULL TIME" : predDraw ? "PROJECTED DRAW" : "PROJECTED"), m.node && m.node.pens && /*#__PURE__*/React.createElement("div", {
+  }, realResult ? "FULL TIME" : predDraw ? "PROJECTED DRAW" : "PROJECTED"), m.node && m.node.pens && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 10,
       color: "var(--txt3)",
@@ -2033,7 +2073,7 @@ function MatchModal({
     className: "pr"
   }, /*#__PURE__*/React.createElement("span", null, "Win it all"), /*#__PURE__*/React.createElement("b", null, pct(pr[c].champ))))))), /*#__PURE__*/React.createElement("div", {
     className: "note"
-  }, "Win/draw/loss and scorelines are exact Poisson probabilities from the two teams' blended model ratings", isGroup ? " (incl. host & Mexico-altitude context where applicable)" : " (neutral knockout venue)", ", including any head-to-head edge. ", realPlayed ? "The full-time score above is the real, played result; the probabilities show what the model expected beforehand." : "This match has not been played — the scoreline is the single most-likely result, not a real one.")));
+  }, "Win/draw/loss and scorelines are exact Poisson probabilities from the two teams' blended model ratings", isGroup ? " (incl. host & Mexico-altitude context where applicable)" : " (neutral knockout venue)", ", including any head-to-head edge. ", realResult ? "The full-time score above is the real, played result; the probabilities show what the model expected beforehand." : "This match has not been played — the scoreline is the single most-likely result, not a real one.")));
 }
 function CmpRow({
   lbl,
